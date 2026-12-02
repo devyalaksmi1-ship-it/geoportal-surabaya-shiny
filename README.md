@@ -1,4 +1,4 @@
-# 🏥 GeoMedis Surabaya — Web Geoportal Distribusi & Rute Fasilitas Kesehatan
+# GeoMedis Surabaya Web Geoportal Distribusi & Rute Fasilitas Kesehatan
 
 
 
@@ -9,18 +9,18 @@
 
 Aplikasi **WebGIS interaktif** berbasis **Shiny for Python** dan **PostgreSQL/PostGIS** untuk memetakan persebaran fasilitas kesehatan (rumah sakit dan klinik), mengevaluasi jangkauan radius layanan (*service area*), mengidentifikasi titik hambatan perlintasan rel kereta api (*bottleneck*), serta menghitung rute jaringan jalan terpendek (*shortest path*) di Kota Surabaya.
 
-🌐 **Akses Web Live:** [https://geomedis-surabaya.vercel.app](https://geomedis-surabaya.vercel.app)
+**Akses Web Live:** [https://geomedis-surabaya.vercel.app](https://geomedis-surabaya.vercel.app)
 
 ---
 
-## 🖼️ Pratinjau Aplikasi
+## Pratinjau Aplikasi
 > <img width="632" height="328" alt="Screenshot 2026-12-02 210114" src="https://github.com/user-attachments/assets/d64cd035-d355-4a46-b338-5522c6cb7453" />
 
 
 
 ---
 
-## 🎯 Latar Belakang & Tujuan
+## Latar Belakang & Tujuan
 Pemerataan akses fasilitas kesehatan di kawasan perkotaan seperti Kota Surabaya memerlukan analisis berbasis jaringan jalan (*network analysis*), bukan sekadar jarak garis lurus (*Euclidean*). Aplikasi ini dibangun untuk:
 1. Memvisualisasikan distribusi spasial rumah sakit dan fasilitas kesehatan di seluruh kecamatan Kota Surabaya.
 2. Menganalisis jangkauan radius layanan kesehatan untuk mendeteksi wilayah yang belum terlayani secara optimal.
@@ -28,15 +28,15 @@ Pemerataan akses fasilitas kesehatan di kawasan perkotaan seperti Kota Surabaya 
 
 ---
 
-## ✨ Fitur Utama
-* **🗺️ Peta Interaktif Persebaran Faskes:** Eksplorasi lokasi rumah sakit/klinik lengkap dengan informasi atribut, filter wilayah kecamatan, dan lapisan batas administrasi.
-* **⭕ Analisis Radius & Jangkauan Layanan:** Simulasi area cakupan layanan fasilitas kesehatan berdasarkan parameter jarak tertentu.
-* **🛣️ Pencarian Rute Terpendek (*Shortest Path*):** Penentuan jalur tempuh tercepat dari titik asal menuju fasilitas kesehatan tujuan menggunakan graf jaringan jalan (`road_graph.json`) serta deteksi titik *bottleneck* rel kereta api (`bottleneck_rel_ka.json`).
-* **📊 Dashboard Statistik & Katalog Data:** Ringkasan jumlah fasilitas kesehatan per kecamatan, tabel interaktif, serta dokumentasi sumber data spasial.
+## Fitur Utama
+* **Peta Interaktif Persebaran Faskes:** Eksplorasi lokasi rumah sakit/klinik lengkap dengan informasi atribut, filter wilayah kecamatan, dan lapisan batas administrasi.
+* **Analisis Radius & Jangkauan Layanan:** Simulasi area cakupan layanan fasilitas kesehatan berdasarkan parameter jarak tertentu.
+* **Pencarian Rute Terpendek (*Shortest Path*):** Penentuan jalur tempuh tercepat dari titik asal menuju fasilitas kesehatan tujuan menggunakan graf jaringan jalan (`road_graph.json`) serta deteksi titik *bottleneck* rel kereta api (`bottleneck_rel_ka.json`).
+* **Dashboard Statistik & Katalog Data:** Ringkasan jumlah fasilitas kesehatan per kecamatan, tabel interaktif, serta dokumentasi sumber data spasial.
 
 ---
 
-## 🗂️ Dataset Spasial (`01. DATA`)
+## Dataset Spasial (`01. DATA`)
 Seluruh data geospasial yang digunakan dalam sistem ini tersimpan pada direktori `01. DATA/` dengan rincian sebagai berikut:
 
 | Nama File | Format | Deskripsi Data | Sumber |
@@ -50,7 +50,7 @@ Seluruh data geospasial yang digunakan dalam sistem ini tersimpan pada direktori
 
 ---
 
-## 🗄️ Arsitektur Database Spasial (`02. SQL`)
+## Arsitektur Database Spasial (`02. SQL`)
 Sistem ini terintegrasi dengan database **PostgreSQL + PostGIS** (dihosting melalui Supabase) untuk pengelolaan kueri spasial. Skrip SQL pada folder `02. SQL/` disusun secara berurutan:
 1. `01_aktivasi_postgis.sql` — Aktivasi ekstensi spasial PostGIS pada database.
 2. `02_tabel_dan_indeks.sql` — Pembuatan skema tabel spasial beserta *spatial index* (GIST) untuk mempercepat kueri geometri.
@@ -60,7 +60,7 @@ Sistem ini terintegrasi dengan database **PostgreSQL + PostGIS** (dihosting mela
 
 ---
 
-## 📁 Struktur Direktori Proyek
+## Struktur Direktori Proyek
 ```text
 geoportal-surabaya-shiny/
 ├── 01. DATA/                      # Dataset spasial (.geojson, .json, .csv) & aset logo ITS/Geomatika
