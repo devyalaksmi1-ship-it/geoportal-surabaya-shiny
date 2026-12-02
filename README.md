@@ -14,7 +14,8 @@ Aplikasi **WebGIS interaktif** berbasis **Shiny for Python** dan **PostgreSQL/Po
 ---
 
 ## 🖼️ Pratinjau Aplikasi
-> <img width="578" height="344" alt="image" src="https://github.com/user-attachments/assets/f275246c-b716-4cb0-a8c9-2c5e2f348c26" />
+> <img width="632" height="328" alt="Screenshot 2026-12-02 210114" src="https://github.com/user-attachments/assets/d64cd035-d355-4a46-b338-5522c6cb7453" />
+
 
 
 ---
