@@ -1,5 +1,5 @@
 # 🏥 GeoMedis Surabaya — Web Geoportal Distribusi & Rute Fasilitas Kesehatan
-![Uploading Screenshot 2026-12-02 210114.png…]()
+
 
 
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
@@ -14,7 +14,8 @@ Aplikasi **WebGIS interaktif** berbasis **Shiny for Python** dan **PostgreSQL/Po
 ---
 
 ## 🖼️ Pratinjau Aplikasi
-> *(Opsional: Tarik/drag gambar screenshot web-mu ke sini saat mengedit di GitHub agar muncul pratinjau petanya)*
+> <img width="578" height="344" alt="image" src="https://github.com/user-attachments/assets/f275246c-b716-4cb0-a8c9-2c5e2f348c26" />
+
 
 ---
 
