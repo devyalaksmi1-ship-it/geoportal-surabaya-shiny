@@ -1,123 +1,73 @@
-# GeoMedis Surabaya — WebGIS Aksesibilitas Rumah Sakit & Zonasi Risiko
+# 🏥 GeoMedis Surabaya — Web Geoportal Distribusi & Rute Fasilitas Kesehatan
 
-Aplikasi WebGIS berbasis **Shiny for Python + Leaflet.js + PostgreSQL/PostGIS + GeoServer (WMS/WFS)** untuk memetakan aksesibilitas rumah sakit rujukan, titik *bottleneck* perlintasan rel kereta api sebidang, rute jaringan jalan riil, serta ketimpangan fasilitas kesehatan antar-kecamatan di Kota Surabaya.
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Shiny](https://img.shields.io/badge/Shiny_for_Python-WebGIS-007BC2?style=for-the-badge)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-PostGIS-336791?style=for-the-badge&logo=postgresql&logoColor=white)
+![Vercel](https://img.shields.io/badge/Deployed_on-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
 
-**Tugas Besar Infrastruktur Informasi Geospasial (IIG)**  
-Departemen Teknik Geomatika — FTSPK — Institut Teknologi Sepuluh Nopember (ITS)
+Aplikasi **WebGIS interaktif** berbasis **Shiny for Python** dan **PostgreSQL/PostGIS** untuk memetakan persebaran fasilitas kesehatan (rumah sakit dan klinik), mengevaluasi jangkauan radius layanan (*service area*), mengidentifikasi titik hambatan perlintasan rel kereta api (*bottleneck*), serta menghitung rute jaringan jalan terpendek (*shortest path*) di Kota Surabaya.
 
-**Kontributor:**
-1. Yurizka Salsabillah (`5016241034`)
-2. Aisha Clarissa Suwono (`5016241053`)
-3. Devya Laksmi Wardhani (`5016241075`)
-4. Avisa Azalia (`5016241098`)
-
-**Dosen Pengampu:** Mohammad Rohmaneo Darminto, S.T, M.Sc. (`NIP. 1990201911078`)
+🌐 **Akses Web Live:** [https://geomedis-surabaya.vercel.app](https://geomedis-surabaya.vercel.app)
 
 ---
 
-## Struktur Direktori
+## 🖼️ Pratinjau Aplikasi
+> *(Opsional: Tarik/drag gambar screenshot web-mu ke sini saat mengedit di GitHub agar muncul pratinjau petanya)*
 
+---
+
+## 🎯 Latar Belakang & Tujuan
+Pemerataan akses fasilitas kesehatan di kawasan perkotaan seperti Kota Surabaya memerlukan analisis berbasis jaringan jalan (*network analysis*), bukan sekadar jarak garis lurus (*Euclidean*). Aplikasi ini dibangun untuk:
+1. Memvisualisasikan distribusi spasial rumah sakit dan fasilitas kesehatan di seluruh kecamatan Kota Surabaya.
+2. Menganalisis jangkauan radius layanan kesehatan untuk mendeteksi wilayah yang belum terlayani secara optimal.
+3. Memberikan rekomendasi rute terpendek berbasis jaringan jalan raya dengan mempertimbangkan potensi hambatan perlintasan kereta api.
+
+---
+
+## ✨ Fitur Utama
+* **🗺️ Peta Interaktif Persebaran Faskes:** Eksplorasi lokasi rumah sakit/klinik lengkap dengan informasi atribut, filter wilayah kecamatan, dan lapisan batas administrasi.
+* **⭕ Analisis Radius & Jangkauan Layanan:** Simulasi area cakupan layanan fasilitas kesehatan berdasarkan parameter jarak tertentu.
+* **🛣️ Pencarian Rute Terpendek (*Shortest Path*):** Penentuan jalur tempuh tercepat dari titik asal menuju fasilitas kesehatan tujuan menggunakan graf jaringan jalan (`road_graph.json`) serta deteksi titik *bottleneck* rel kereta api (`bottleneck_rel_ka.json`).
+* **📊 Dashboard Statistik & Katalog Data:** Ringkasan jumlah fasilitas kesehatan per kecamatan, tabel interaktif, serta dokumentasi sumber data spasial.
+
+---
+
+## 🗂️ Dataset Spasial (`01. DATA`)
+Seluruh data geospasial yang digunakan dalam sistem ini tersimpan pada direktori `01. DATA/` dengan rincian sebagai berikut:
+
+| Nama File | Format | Deskripsi Data | Sumber |
+| :--- | :---: | :--- | :--- |
+| `rumah_sakit.geojson` | GeoJSON | Titik koordinat dan atribut fasilitas kesehatan di Kota Surabaya | Kementerian Kesehatan / OSM |
+| `jaringan_jalan_utama.geojson` | GeoJSON | Geometri jaringan jalan utama Kota Surabaya | OpenStreetMap (OSM) |
+| `wilayah_kecamatan.geojson` | GeoJSON | Poligon batas administrasi tingkat kecamatan Kota Surabaya | BIG / Pemerintah Kota Surabaya |
+| `road_graph.json` | JSON | Struktur graf topologi jaringan jalan untuk kalkulasi rute terpendek | Hasil pemrosesan jaringan jalan |
+| `bottleneck_rel_ka.json` | JSON | Titik potensi hambatan lalu lintas pada perlintasan sebidang rel kereta api | OpenStreetMap / Survei Spasial |
+| `metadata.csv` & `sumber_data.csv` | CSV | Katalog metadata dan referensi sumber dataset spasial | Kompilasi Tim |
+
+---
+
+## 🗄️ Arsitektur Database Spasial (`02. SQL`)
+Sistem ini terintegrasi dengan database **PostgreSQL + PostGIS** (dihosting melalui Supabase) untuk pengelolaan kueri spasial. Skrip SQL pada folder `02. SQL/` disusun secara berurutan:
+1. `01_aktivasi_postgis.sql` — Aktivasi ekstensi spasial PostGIS pada database.
+2. `02_tabel_dan_indeks.sql` — Pembuatan skema tabel spasial beserta *spatial index* (GIST) untuk mempercepat kueri geometri.
+3. `03_contoh_query.sql` — Kumpulan kueri analisis spasial (*buffer*, *intersection*, dan pencarian fasilitas terdekat).
+4. `04_views_functions.sql` — Pembuatan *database views* dan fungsi PostgreSQL untuk menyuplai data langsung ke antarmuka Shiny.
+5. `backup.dump` — Cadangan penuh struktur dan isi database spasial.
+
+---
+
+## 📁 Struktur Direktori Proyek
 ```text
-/
-├── 01. DATA/                    # Dataset GeoJSON/JSON & logo (ITS, Geomatika)
-├── 02. SQL/                     # Skrip aktivasi PostGIS, skema tabel, query & fungsi
-│   ├── 01_aktivasi_postgis.sql
-│   ├── 02_tabel_dan_indeks.sql
-│   ├── 03_contoh_query.sql
-│   ├── 04_views_functions.sql
-│   └── backup.dump              # Backup database (format custom pg_dump, PostgreSQL 15 + PostGIS)
-├── 03. SCRIPT/                  # Kode utama aplikasi WebGIS
-│   ├── 01_Program.py            # Backend Shiny for Python, koneksi PostGIS, analisis & ekspor PDF
-│   └── 02_UI.py                 # Antarmuka Shiny UI/CSS/JS (Leaflet.js)
-├── app.py                       # Entrypoint default untuk `shiny run`
-├── main.py                      # Entrypoint Shiny ASGI untuk deploy Vercel / uvicorn
-├── requirements.txt             # Daftar pustaka Python
-├── PANDUAN_LAYANAN.md           # Panduan layanan WMS/WFS GeoServer, QGIS & API WebGIS
-└── README.md                    # Panduan instalasi & menjalankan aplikasi
-```
-
----
-
-## Prasyarat
-
-- **Python 3.10+**
-- **PostgreSQL + ekstensi PostGIS** (database `geomedis_surabaya`)
-- *(Opsional untuk layanan WMS/WFS)* **GeoServer 3.0.x** + **Java JDK** dan **QGIS Desktop**
-
----
-
-## Langkah Menjalankan Aplikasi
-
-### 1. Instalasi Pustaka Python
-Buka PowerShell di folder proyek (`D:\IIG TUBES\RINGKAS`), lalu jalankan:
-
-```powershell
-pip install -r requirements.txt
-```
-
-### 2. Setup Database PostgreSQL / PostGIS
-1. Buat database bernama `geomedis_surabaya` di PostgreSQL (melalui pgAdmin atau `psql`).
-2. Jalankan skrip SQL secara berurutan pada database `geomedis_surabaya`:
-   - `02. SQL/01_aktivasi_postgis.sql` (aktivasi ekstensi `postgis`)
-   - `02. SQL/02_tabel_dan_indeks.sql` (membuat tabel `EPSG:32749` + indeks `GiST`)
-   - `02. SQL/04_views_functions.sql` (membuat 3 fungsi analisis spasial)
-3. Import data dari `01. DATA/` ke PostGIS (ganti `PASSWORD_POSTGRES_KAMU` dengan password user `postgres`):
-
-```powershell
-$env:PGPASSWORD = "PASSWORD_POSTGRES_KAMU"
-python "03. SCRIPT\01_Program.py" --import-postgis
-```
-
-*(Variabel lingkungan opsional lain: `PGHOST=localhost`, `PGPORT=5432`, `PGUSER=postgres`, `PGDATABASE=geomedis_surabaya`.)*
-
-#### Alternatif: Pulihkan dari `backup.dump`
-Jika tidak ingin menjalankan impor ulang, database lengkap (tabel, indeks, data, dan 3 fungsi analisis) dapat dipulihkan langsung dari berkas backup:
-
-```powershell
-$env:PGPASSWORD = "PASSWORD_POSTGRES_KAMU"
-createdb -U postgres geomedis_surabaya
-psql -U postgres -d geomedis_surabaya -c "CREATE EXTENSION postgis;"
-pg_restore -U postgres -d geomedis_surabaya --no-owner "02. SQL\backup.dump"
-```
-
-*(Berkas dibuat dengan `pg_dump` PostgreSQL 15 sehingga dapat dibaca `pg_restore` versi 15 ke atas. Untuk membuat backup baru: `pg_dump -U postgres -d geomedis_surabaya -Fc --no-owner --no-privileges -f "02. SQL\backup.dump"`.)*
-
-### 3. Menjalankan WebGIS
-Pastikan `$env:PGPASSWORD` sudah di-set di terminal PowerShell, lalu jalankan dengan salah satu cara berikut:
-
-```powershell
-$env:PGPASSWORD = "PASSWORD_POSTGRES_KAMU"
-python "03. SCRIPT\01_Program.py"
-```
-
-Atau menggunakan CLI **Shiny for Python**:
-
-```powershell
-python -m shiny run app.py
-```
-
-Buka browser ke **`http://127.0.0.1:8000`** (atau langsung ke `/peta`, `/dashboard`, `/katalog`, `/wms-wfs`, `/tentang`).
-
-> **Catatan:** Jika PostgreSQL sedang tidak aktif, aplikasi tetap berjalan menggunakan data lokal di `01. DATA/` sebagai *fallback*, namun untuk analisis PostGIS langsung pastikan PostgreSQL aktif.
-
-### 4. Menjalankan GeoServer (Opsional — Layanan WMS / WFS)
-Jika ingin mempublikasikan layanan **WMS/WFS** untuk **QGIS**, lihat panduan lengkapnya di [PANDUAN_LAYANAN.md](./PANDUAN_LAYANAN.md).
-
----
-
-## Fitur Utama & 3 Query Analisis PostGIS
-
-1. **Rute Layanan Kesehatan (`/peta`):**
-   - Klik lokasi kejadian (atau *Gunakan Lokasi Saya*) untuk mencari RS terdekat berbasis rute jaringan jalan **OSRM**, penalti perlintasan rel sebidang (*bottleneck*), serta deteksi jam sibuk & cuaca.
-   - Kontrol 5 layer dengan urutan z-index terkunci + ekspor **Peta Kartografi A3 (PDF)** sesuai layer aktif, basemap, dan rute yang tampil.
-2. **Persebaran Layanan (`/dashboard`):**
-   - Statistik zonasi ketimpangan akses RS per kecamatan + ekspor CSV dan PDF.
-3. **Katalog RS (`/katalog`):**
-   - Daftar 68 RS Kemenkes RI di Surabaya + ekspor CSV.
-4. **Layanan WMS / WFS (`/wms-wfs`):**
-   - Endpoint GeoServer WMS & WFS dengan tombol *Copy* dan preview sampel GeoJSON.
-5. **Tentang & Metadata (`/tentang`):**
-   - Profil tugas besar, SDGs, kontributor, metadata dataset (dengan tombol unduh GeoJSON per layer), dan ringkasan **3 fungsi analisis spasial PostGIS**:
-     - `fn_disparity_kecamatan()` (`ST_Area`, `ST_Intersects`)
-     - `fn_rs_dalam_radius()` (`ST_DWithin`, `ST_Distance`, `ST_Transform`)
-     - `fn_bottleneck_sekitar_titik()` (`ST_DWithin`, `ST_Distance`, `ST_Transform`)
+geoportal-surabaya-shiny/
+├── 01. DATA/                      # Dataset spasial (.geojson, .json, .csv) & aset logo ITS/Geomatika
+├── 02. SQL/                       # Skrip SQL PostGIS, views, fungsi, dan file backup database
+├── 03. SCRIPT/
+│   ├── 01_Program.py              # Logika backend, pemrosesan geospasial, & koneksi database
+│   └── 02_UI.py                   # Desain antarmuka pengguna (User Interface) Shiny
+├── app.py                         # Entry point utama aplikasi Shiny for Python
+├── main.py                        # Entry point server untuk deployment Vercel / FastAPI
+├── PANDUAN_LAYANAN.md             # Dokumentasi panduan penggunaan layanan aplikasi
+├── pyproject.toml                 # Konfigurasi proyek dan build system Python
+├── requirements.txt               # Daftar pustaka/library Python yang dibutuhkan
+├── vercel.json                    # Konfigurasi routing & bundling untuk Vercel
+└── README.md                      # Dokumentasi utama repositori
