@@ -78,25 +78,19 @@ Fitur teknis lain:
 
 <table>
   <tr>
-    <td width="50%"><img src="<img width="634" height="329" alt="image" src="https://github.com/user-attachments/assets/a9562081-fd59-47f7-b79e-2121e5700663" />
-" alt="Rute ke rumah sakit"><br><sub><b>Rute dan tabel prioritas rumah sakit</b></sub></td>
-    <td width="50%"><img src="<img width="631" height="329" alt="image" src="https://github.com/user-attachments/assets/0c062746-997b-410d-8719-375b1ac0a261" />
-" alt="Dashboard"><br><sub><b>Dashboard ketimpangan akses per kecamatan</b></sub></td>
+    <td width="50%"><img src="docs/images/rute-rs.png" alt="Rute ke rumah sakit"><br><sub><b>Rute dan tabel prioritas rumah sakit</b></sub></td>
+    <td width="50%"><img src="docs/images/dashboard.png" alt="Dashboard"><br><sub><b>Dashboard ketimpangan akses per kecamatan</b></sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="<img width="632" height="332" alt="image" src="https://github.com/user-attachments/assets/c1a90737-37fc-460e-85e6-d96043a55080" />
-" alt="Katalog rumah sakit"><br><sub><b>Katalog 68 rumah sakit</b></sub></td>
-    <td width="50%"><img src="<img width="640" height="329" alt="image" src="https://github.com/user-attachments/assets/682d4843-3500-4737-825d-2ca0cb19a2c2" />
-" alt="Portal WMS/WFS"><br><sub><b>Portal layanan WMS/WFS</b></sub></td>
+    <td width="50%"><img src="docs/images/katalog.png" alt="Katalog rumah sakit"><br><sub><b>Katalog 68 rumah sakit</b></sub></td>
+    <td width="50%"><img src="docs/images/wms-wfs.png" alt="Portal WMS/WFS"><br><sub><b>Portal layanan WMS/WFS</b></sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="<img width="591" height="371" alt="Screenshot 2026-12-03 224245" src="https://github.com/user-attachments/assets/f2877674-c004-4552-b675-54f943cb9710" />
-" alt="Layer di QGIS"><br><sub><b>Layer WMS/WFS dimuat di QGIS</b></sub></td>
-    <td width="50%"><img src="<img width="423" height="298" alt="image" src="https://github.com/user-attachments/assets/fd0effc1-5e65-4c6c-a7a2-c66d490c3e07" />
-" alt="Peta kartografi A3"><br><sub><b>Peta kartografi A3 (hasil ekspor PDF)</b></sub></td>
+    <td width="50%"><img src="docs/images/qgis-wms-wfs.png" alt="Layer di QGIS"><br><sub><b>Layer WMS/WFS dimuat di QGIS</b></sub></td>
+    <td width="50%"><img src="docs/images/peta-a3.png" alt="Peta kartografi A3"><br><sub><b>Peta kartografi A3 (hasil ekspor PDF)</b></sub></td>
   </tr>
 </table>
-
+ 
 ---
 
 ## Arsitektur dan Alur Penelitian
