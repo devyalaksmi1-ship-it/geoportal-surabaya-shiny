@@ -102,13 +102,56 @@ Fitur teknis lainnya:
 
 ## Arsitektur dan Alur Penelitian
 
-Basis data PostgreSQL/PostGIS menjadi sumber data tunggal. Geoportal membaca basis data tersebut secara langsung, sedangkan GeoServer membacanya untuk menyediakan layanan OGC yang digunakan oleh QGIS.
+Basis data PostgreSQL/PostGIS menjadi sumber data tunggal (*single source of truth*). Geoportal membaca basis data tersebut secara langsung (atau beralih otomatis ke cadangan lokal di `01. DATA/` saat luring), sedangkan GeoServer membacanya untuk menyediakan layanan OGC yang digunakan oleh QGIS.
 
-![Arsitektur sistem](gambar_untuk_readme/8_arsitektur-sistem.png)
+### Arsitektur Sistem
 
-Alur pengerjaan dari pengumpulan data hingga publikasi ditunjukkan pada diagram berikut.
+```mermaid
+flowchart TB
+    subgraph DataLayer["1. Lapisan Data & Penyimpanan"]
+        RAW["Dataset Spasial<br/>(GeoJSON / JSON / CSV)<br/>Folder 01. DATA/"]
+        DB[("PostgreSQL 15 + PostGIS<br/>(geomedis_surabaya)<br/>EPSG:32749")]
+        RAW -- "Impor ETL" --> DB
+    end
 
-![Diagram alir penelitian](gambar_untuk_readme/9_alur-penelitian.png)
+    subgraph ExternalAPI["Layanan Eksternal"]
+        OSRM["OSRM Routing API<br/>(Jaringan Jalan)"]
+        METEO["Open-Meteo API<br/>(Data Cuaca Real-Time)"]
+    end
+
+    subgraph AppLayer["2. Lapisan Aplikasi & Server OGC"]
+        SHINY["Backend Geoportal<br/>(Shiny for Python / Starlette)<br/>03. SCRIPT/01_Program.py"]
+        GS["GeoServer 3.0.x<br/>(Workspace: Geomedis)"]
+    end
+
+    subgraph ClientLayer["3. Lapisan Klien & Publikasi"]
+        WEB["Antarmuka Web Interaktif<br/>(Leaflet.js / Dashboard / Katalog / PDF A3)"]
+        QGIS["QGIS Desktop & Klien GIS<br/>(Layanan WMS / WFS / OWS)"]
+    end
+
+    DB -- "Query Spasial (psycopg2)" --> SHINY
+    RAW -. "Fallback Otomatis" .-> SHINY
+    DB -- "Koneksi Store PostGIS" --> GS
+    OSRM <--> SHINY
+    METEO <--> SHINY
+
+    SHINY --> WEB
+    SHINY -. "Endpoint WMS/WFS Bawaan" .-> QGIS
+    GS -- "OGC WMS / WFS" --> QGIS
+```
+
+### Diagram Alir Penelitian
+
+```mermaid
+flowchart TD
+    A(["Mulai"]) --> B["<b>1. Pengumpulan Data Spasial</b><br/>• Rumah Sakit (Kemenkes RI)<br/>• Batas Kecamatan & Rel KA (BIG)<br/>• Jaringan Jalan & Bottleneck Rel (OSM)"]
+    B --> C["<b>2. Pra-pemrosesan & Standardisasi</b><br/>• Pembersihan atribut & topologi<br/>• Penyeragaman CRS (EPSG:4326 ke EPSG:32749)"]
+    C --> D["<b>3. Perancangan Basis Data PostGIS</b><br/>• Pembuatan 6 tabel & indeks spasial GiST<br/>• Penyusunan 3 fungsi analisis spasial PL/pgSQL"]
+    D --> E["<b>4. Analisis Spasial & Pemodelan Rute</b><br/>• Zonasi ketimpangan 31 kecamatan<br/>• Kalkulasi rute OSRM + jam sibuk + cuaca + tundaan rel"]
+    E --> F["<b>5. Pengembangan Geoportal & Layanan OGC</b><br/>• Antarmuka web Shiny for Python & Leaflet<br/>• Publikasi layer WMS/WFS via GeoServer & API internal"]
+    F --> G["<b>6. Pengujian & Publikasi</b><br/>• Validasi layer pada QGIS Desktop<br/>• Deployment ke Posit Connect Cloud"]
+    G --> H(["Selesai"])
+```
 
 ---
 
