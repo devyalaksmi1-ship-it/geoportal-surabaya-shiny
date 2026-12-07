@@ -845,9 +845,15 @@ def build_app_ui(
                             style="display:flex;align-items:center;gap:6px;",
                         ),
                         ui.tags.label(
+                            ui.tags.input(type="checkbox", checked="checked", id="chkRelKa", onchange="toggleLayer('rel_ka', this.checked)"),
+                            ui.tags.span(style="width:13px;height:0;border-top:2.5px dashed #78350F;display:inline-block;flex-shrink:0;"),
+                            " Jalur Rel KA",
+                            style="display:flex;align-items:center;gap:6px;",
+                        ),
+                        ui.tags.label(
                             ui.tags.input(type="checkbox", checked="checked", id="chkRs", onchange="toggleLayer('rs', this.checked)"),
                             ui.tags.span(style="width:11px;height:11px;border-radius:50%;background:#195A5F;border:2px solid #fff;box-shadow:0 0 0 1px #195A5F;display:inline-block;flex-shrink:0;"),
-                            " Rumah Sakit (Kemenkes)",
+                            " Rumah Sakit",
                             style="display:flex;align-items:center;gap:6px;",
                         ),
                         ui.tags.label(
@@ -1091,7 +1097,7 @@ def build_app_ui(
         ui.div(
             ui.div(
                 ui.div(
-                    ui.tags.h3("Endpoint GeoServer WMS / WFS Terpublikasi", style="color:var(--color-deep-teal);margin-bottom:12px;"),
+                    ui.tags.h3("GeoServer WMS / WFS Terpublikasi", style="color:var(--color-deep-teal);margin-bottom:12px;"),
                     ui.div(
                         ui.div(
                             ui.div(
@@ -1407,6 +1413,7 @@ def build_app_ui(
         basemap: currentBm,
         show_kec: map.hasLayer(layers.kecamatan),
         show_jalan: map.hasLayer(layers.jalan),
+        show_rel_ka: map.hasLayer(layers.rel_ka),
         show_rs: map.hasLayer(layers.rs),
         show_buffer: map.hasLayer(layers.buffer),
         show_bn: map.hasLayer(layers.bottleneck),
@@ -1434,6 +1441,7 @@ def build_app_ui(
     map.createPane('paneKecamatan').style.zIndex = 410;
     map.createPane('paneBuffer').style.zIndex = 420;
     map.createPane('paneJalan').style.zIndex = 430;
+    map.createPane('paneRelKa').style.zIndex = 435;
     map.createPane('paneRoute').style.zIndex = 440;
     map.createPane('paneBottleneck').style.zIndex = 450;
     map.createPane('paneRs').style.zIndex = 460;
@@ -1449,6 +1457,11 @@ def build_app_ui(
             ? {{ color: '#334155', weight: 2.4, opacity: 0.85 }}
             : {{ color: '#475569', weight: 1.3, opacity: 0.72 }};
         }}
+      }}).addTo(map),
+      rel_ka: L.geoJSON(PAYLOAD.rel_ka, {{
+        pane: 'paneRelKa',
+        interactive: false,
+        style: {{ color: '#78350F', weight: 2.2, opacity: 0.9, dashArray: '6, 4' }}
       }}).addTo(map),
       buffer: L.layerGroup().addTo(map),
       rs: L.layerGroup().addTo(map),

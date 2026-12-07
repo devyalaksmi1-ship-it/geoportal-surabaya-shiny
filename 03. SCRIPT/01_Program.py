@@ -23,7 +23,7 @@ from typing import Any
 from shiny import App, Inputs, Outputs, Session, reactive, render, ui as shiny_ui
 from starlette.requests import Request
 from starlette.responses import FileResponse, JSONResponse, RedirectResponse, Response
-from starlette.routing import Route, WebSocketRoute
+from starlette.routing import BaseRoute, Route, WebSocketRoute
 
 # ==============================================================================
 # 1. KONFIGURASI PATH & PEMUATAN UI (02_UI.py)
@@ -32,7 +32,24 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 ROOT_DIR = SCRIPT_DIR.parent
 DATA_DIR = ROOT_DIR / "01. DATA"
 LOGO_PATH = DATA_DIR / "Logo.png"
-GEOSERVER_BASE_URL = os.getenv("GEOSERVER_BASE_URL", "http://localhost:8080/geoserver/Geomedis")
+
+for _env_path in (ROOT_DIR / ".env", SCRIPT_DIR / ".env"):
+    if _env_path.is_file():
+        for _line in _env_path.read_text(encoding="utf-8-sig").splitlines():
+            _line = _line.strip()
+            if _line and not _line.startswith("#") and "=" in _line:
+                _k, _v = _line.split("=", 1)
+                os.environ.setdefault(_k.strip(), _v.strip().strip('"').strip("'"))
+
+GEOSERVER_BASE_URL = os.getenv("GEOSERVER_BASE_URL", "").strip()
+
+
+def _resolve_geoserver_url(request: Request) -> str:
+    if GEOSERVER_BASE_URL:
+        return GEOSERVER_BASE_URL.rstrip("/")
+    proto = request.headers.get("x-forwarded-proto", request.url.scheme or "http").split(",")[0].strip()
+    host = request.headers.get("x-forwarded-host", request.headers.get("host", request.url.netloc)).split(",")[0].strip()
+    return f"{proto}://{host}/geoserver/Geomedis"
 
 _ui_spec = spec_from_file_location("ui_module", SCRIPT_DIR / "02_UI.py")
 assert _ui_spec is not None and _ui_spec.loader is not None
@@ -84,9 +101,10 @@ def get_pg_connection(password_override: str | None = None):
             dbname=os.getenv("PGDATABASE", "geomedis_surabaya"),
             connect_timeout=2,
         )
-    except Exception:
+    except Exception as exc:
         if password_override is None:
             _PG_UNAVAILABLE_UNTIL = time.monotonic() + 30.0
+            print(f"[PostGIS] Fallback ke data statik ({exc})")
         return None
 
 
@@ -179,8 +197,35 @@ def get_jalan() -> dict[str, Any]:
                     }
             except Exception:
                 conn.close()
-        return load_json_data("jaringan_jalan_utama.geojson")
+        return load_json_data("jaringan_jalan_bernama.geojson")
     return _ttl_cache("jalan", 300.0, _load)
+
+
+def get_rel_ka() -> dict[str, Any]:
+    def _load() -> dict[str, Any]:
+        conn = get_pg_connection()
+        if conn is not None:
+            try:
+                with conn.cursor() as cur:
+                    cur.execute("SELECT nama_objek, fcode, remark, panjang_m, ST_AsGeoJSON(ST_Transform(geom, 4326)) FROM rel_ka;")
+                    rows = cur.fetchall()
+                conn.close()
+                if rows:
+                    return {
+                        "type": "FeatureCollection",
+                        "features": [
+                            {
+                                "type": "Feature",
+                                "properties": {"NAMOBJ": r[0] or "", "FCODE": r[1] or "", "REMARK": r[2] or "Jalur Kereta Api", "panjang_m": float(r[3] or 0.0)},
+                                "geometry": json.loads(r[4]),
+                            }
+                            for r in rows
+                        ],
+                    }
+            except Exception:
+                conn.close()
+        return load_json_data("rel_ka.geojson")
+    return _ttl_cache("rel_ka", 300.0, _load)
 
 
 def get_bottlenecks() -> list[dict[str, Any]]:
@@ -302,37 +347,58 @@ def import_ke_postgis() -> None:
                 page_size=200,
             )
 
-            cur.execute("SELECT COUNT(*) FROM jaringan_jalan;")
-            if cur.fetchone()[0] == 0:
-                print("[4/4] Mengimpor jaringan_jalan (batch)...")
-                jalan_rows = [
-                    (
-                        feat.get("properties", {}).get("nama_jalan") or "",
-                        feat.get("properties", {}).get("kelas_jalan") or "Jalan Lokal",
-                        float(feat.get("properties", {}).get("panjang_m") or 0.0),
-                        json.dumps(feat["geometry"]),
-                    )
-                    for feat in load_json_data("jaringan_jalan_utama.geojson").get("features", [])
-                ]
-                execute_values(
-                    cur,
-                    "INSERT INTO jaringan_jalan (nama_jalan, kelas_jalan, panjang_m, geom) VALUES %s;",
-                    jalan_rows,
-                    template="(%s, %s, %s, ST_Multi(ST_CollectionExtract(ST_MakeValid(ST_Transform(ST_SetSRID(ST_GeomFromGeoJSON(%s), 4326), 32749)), 2)))",
-                    page_size=500,
+            print("[4/5] Memperbarui jaringan_jalan (batch)...")
+            cur.execute("TRUNCATE TABLE jaringan_jalan RESTART IDENTITY;")
+            jalan_rows = [
+                (
+                    feat.get("properties", {}).get("nama_jalan") or "",
+                    feat.get("properties", {}).get("kelas_jalan") or "Jalan Lokal",
+                    float(feat.get("properties", {}).get("panjang_m") or 0.0),
+                    json.dumps(feat["geometry"]),
                 )
-                cur.execute("UPDATE jaringan_jalan SET panjang_m = ST_Length(geom) WHERE panjang_m = 0;")
+                for feat in load_json_data("jaringan_jalan_bernama.geojson").get("features", [])
+            ]
+            execute_values(
+                cur,
+                "INSERT INTO jaringan_jalan (nama_jalan, kelas_jalan, panjang_m, geom) VALUES %s;",
+                jalan_rows,
+                template="(%s, %s, %s, ST_Multi(ST_CollectionExtract(ST_MakeValid(ST_Transform(ST_SetSRID(ST_GeomFromGeoJSON(%s), 4326), 32749)), 2)))",
+                page_size=500,
+            )
+            cur.execute("UPDATE jaringan_jalan SET panjang_m = ST_Length(geom) WHERE panjang_m = 0;")
+
+            print("[5/5] Memperbarui rel_ka (RBI 25K BIG)...")
+            cur.execute("TRUNCATE TABLE rel_ka RESTART IDENTITY;")
+            rel_rows = [
+                (
+                    feat.get("properties", {}).get("NAMOBJ") or "",
+                    feat.get("properties", {}).get("FCODE") or "CD02060080",
+                    feat.get("properties", {}).get("REMARK") or "Jalur Kereta Api",
+                    json.dumps(feat["geometry"]),
+                )
+                for feat in load_json_data("rel_ka.geojson").get("features", [])
+            ]
+            execute_values(
+                cur,
+                "INSERT INTO rel_ka (nama_objek, fcode, remark, geom) VALUES %s;",
+                rel_rows,
+                template="(%s, %s, %s, ST_Multi(ST_CollectionExtract(ST_MakeValid(ST_Transform(ST_SetSRID(ST_GeomFromGeoJSON(%s), 4326), 32749)), 2)))",
+                page_size=200,
+            )
+            cur.execute("UPDATE rel_ka SET panjang_m = ST_Length(geom);")
 
             print("[Metadata] Memperbarui tabel dataset_metadata...")
             meta_seed = [
-                ("DS01", "rumah_sakit", "Titik (Point)", "Kemenkes RI / Faskes Kota Surabaya", "Lokasi tujuan RS rujukan, analisis jarak radius 5 km, dan join jumlah faskes per kecamatan."),
-                ("DS02", "titik_bottleneck", "Titik (Point)", "OpenStreetMap (Perlintasan Rel KA)", "Titik hambatan perlintasan kereta api sebidang (penalti waktu tempuh & deteksi radius 3 km)."),
-                ("DS03", "wilayah_kecamatan", "Poligon (MultiPolygon)", "BIG / Batas Administrasi Kota Surabaya", "Perhitungan luas wilayah (Ha) dan zonasi ketimpangan akses RS (Aman / Buffer / Risiko Tinggi)."),
-                ("DS04", "jaringan_jalan", "Garis (MultiLineString)", "OpenStreetMap / BIG", "Visualisasi koridor jalan utama Surabaya & dasar rute jaringan jalan riil (OSRM / pgRouting)."),
+                ("DS01", "rumah_sakit", "Titik (Point)", "Kemenkes RI", "Lokasi tujuan RS rujukan, analisis jarak radius 5 km, dan join jumlah faskes per kecamatan."),
+                ("DS02", "titik_bottleneck", "Titik (Point)", "OpenStreetMap (OSM)", "Titik hambatan perlintasan kereta api sebidang (penalti waktu tempuh & deteksi radius 3 km)."),
+                ("DS03", "wilayah_kecamatan", "Poligon (MultiPolygon)", "BIG 1:25.000 (INA-Geoportal)", "Perhitungan luas wilayah (Ha) dan zonasi ketimpangan akses RS (Aman / Buffer / Risiko Tinggi)."),
+                ("DS04", "jaringan_jalan", "Garis (MultiLineString)", "OSRM & INA-Geoportal (BIG 1:25.000)", "Visualisasi koridor jalan utama Surabaya dengan nama jalan lengkap & dasar rute jaringan jalan riil (OSRM)."),
+                ("DS05", "rel_ka", "Garis (MultiLineString)", "INA-Geoportal (BIG 1:25.000)", "Jaringan jalur rel kereta api resmi Kota Surabaya sebagai referensi koridor perkeretaapian & perlintasan."),
             ]
             for kode, table_name, tipe_geom, sumber, fungsi in meta_seed:
                 cur.execute(f"SELECT COUNT(*) FROM {table_name};")
-                cnt = int(cur.fetchone()[0])
+                row_cnt = cur.fetchone()
+                cnt = int(row_cnt[0]) if row_cnt else 0
                 cur.execute(
                     """
                     INSERT INTO dataset_metadata (kode_dataset, nama_dataset, tipe_geometri, sumber_instansi, crs_penyimpanan, crs_tampilan, jumlah_fitur, fungsi, terakhir_diperbarui)
@@ -356,8 +422,10 @@ def import_ke_postgis() -> None:
                     (SELECT COUNT(*) FROM rumah_sakit WHERE ST_SRID(geom) <> 32749),
                     (SELECT COUNT(*) FROM rumah_sakit WHERE kecamatan_id IS NULL);
             """)
-            inv_kec, inv_jalan, bad_srid, orphan_rs = cur.fetchone()
-            print(f"[Validasi] invalid_kec={inv_kec}, invalid_jalan={inv_jalan}, bad_srid_rs={bad_srid}, rs_tanpa_kec={orphan_rs}")
+            val_row = cur.fetchone()
+            if val_row:
+                inv_kec, inv_jalan, bad_srid, orphan_rs = val_row
+                print(f"[Validasi] invalid_kec={inv_kec}, invalid_jalan={inv_jalan}, bad_srid_rs={bad_srid}, rs_tanpa_kec={orphan_rs}")
     conn.close()
     print("[OK] Impor data ke PostgreSQL/PostGIS (EPSG:32749) selesai.")
 
@@ -681,6 +749,7 @@ def export_formal_map_pdf(
     basemap: str = "esri_street",
     show_kec: bool = True,
     show_jalan: bool = True,
+    show_rel_ka: bool = True,
     show_rs: bool = True,
     show_buffer: bool = True,
     show_bn: bool = True,
@@ -860,6 +929,26 @@ def export_formal_map_pdf(
         c.setFillAlpha(1.0)
         c.setStrokeAlpha(1.0)
 
+    # Layer Jalur Rel Kereta Api (RBI 25K BIG)
+    if show_rel_ka:
+        c.setStrokeColor(colors.HexColor("#78350F"))
+        c.setStrokeAlpha(0.85)
+        c.setLineWidth(0.9)
+        c.setDash(4, 2.5)
+        for feat in get_rel_ka().get("features", []):
+            geom = feat.get("geometry", {})
+            lines = [geom["coordinates"]] if geom.get("type") == "LineString" else geom.get("coordinates", [])
+            for line in lines:
+                if len(line) < 2:
+                    continue
+                p = c.beginPath()
+                p.moveTo(*proj(*line[0]))
+                for pt in line[1:]:
+                    p.lineTo(*proj(*pt))
+                c.drawPath(p, fill=0, stroke=1)
+        c.setDash()
+        c.setStrokeAlpha(1.0)
+
     # Layer Titik Bottleneck Rel KA
     if show_bn:
         for bn in get_bottlenecks():
@@ -1008,7 +1097,6 @@ def export_formal_map_pdf(
 
     # 3. Kotak Arah Utara & Skala Grafis
     y_scale_bot = y - 72
-    # Panah Utara
     nx, ny = sx0 + 46, y - 40
     c.setFont("Helvetica-Bold", 9)
     c.drawCentredString(nx, ny + 18, "U")
@@ -1020,7 +1108,6 @@ def export_formal_map_pdf(
     p_n.close()
     c.setFillColor(colors.black)
     c.drawPath(p_n, fill=1, stroke=1)
-    # Skala teks + bar
     meters_span = max(1.0, ux1 - ux0)
     paper_m = (map_w / 72.0) * 0.0254
     scale_denom = int(round((meters_span / paper_m) / 5000.0) * 5000)
@@ -1116,7 +1203,7 @@ def export_formal_map_pdf(
     y = ly - 10
     draw_divider(y)
 
-    # 6. Kotak Inset Peta (dengan grid geografis & kotak legenda seperti contoh)
+    # 6. Kotak Inset Peta
     y_inset_bot = y - 160
     c.setFont("Helvetica-Bold", 7.5)
     c.drawString(sx0 + 10, y - 13, "INSET PETA")
@@ -1155,7 +1242,6 @@ def export_formal_map_pdf(
             m = 0
         return f"{d}°{m:02d}'{hemi}"
 
-    # Grid geografis di dalam inset
     c.saveState()
     in_clip = c.beginPath()
     in_clip.rect(in_x, in_y, in_w, in_h)
@@ -1172,7 +1258,6 @@ def export_formal_map_pdf(
         _, gy = _inset_proj(112.5, glat)
         c.line(in_x, gy, in_x + in_w, gy)
     c.setStrokeAlpha(1.0)
-    # Kotak lokasi Surabaya pada inset
     rx0, ry0 = _inset_proj(min_lon, min_lat)
     rx1, ry1 = _inset_proj(max_lon, max_lat)
     c.setFillColor(colors.red)
@@ -1183,7 +1268,6 @@ def export_formal_map_pdf(
     c.setFillAlpha(1.0)
     c.restoreState()
 
-    # Bingkai inset & label koordinat bujur/lintang di pinggir inset
     c.setStrokeColor(colors.black)
     c.setLineWidth(0.8)
     c.rect(in_x, in_y, in_w, in_h, fill=0, stroke=1)
@@ -1208,7 +1292,6 @@ def export_formal_map_pdf(
         c.drawCentredString(0, 0, lbl)
         c.restoreState()
 
-    # Kotak legenda kecil di pojok kiri bawah inset
     c.setFillColor(colors.white)
     c.setStrokeColor(colors.black)
     c.setLineWidth(0.5)
@@ -1285,7 +1368,7 @@ def _build_dataset_metadata() -> list[dict[str, Any]]:
                         "rumah_sakit": ("Titik (Point)", "Lokasi tujuan RS rujukan, analisis jarak radius 5 km, dan join jumlah faskes per kecamatan."),
                         "titik_bottleneck": ("Titik (Point)", "Titik hambatan perlintasan kereta api sebidang (penalti waktu tempuh & deteksi radius 3 km)."),
                         "wilayah_kecamatan": ("Poligon (MultiPolygon)", "Perhitungan luas wilayah (Ha) dan zonasi ketimpangan akses RS (Aman / Buffer / Risiko Tinggi)."),
-                        "jaringan_jalan": ("Garis (MultiLineString)", "Visualisasi koridor jalan utama Surabaya & dasar rute jaringan jalan riil (OSRM / pgRouting)."),
+                        "jaringan_jalan": ("Garis (MultiLineString)", "Visualisasi koridor jalan utama Surabaya dengan nama jalan lengkap & dasar rute jaringan jalan riil (OSRM)."),
                     }
                     result = []
                     for nama, tipe, jumlah, crs_simpan, crs_tampil, sumber, fungsi in rows:
@@ -1312,7 +1395,7 @@ def _build_dataset_metadata() -> list[dict[str, Any]]:
                 "tipe": "Titik (Point)",
                 "jumlah": len(get_rumah_sakit().get("features", [])),
                 "crs": "EPSG:32749 -> 4326",
-                "sumber": "Kemenkes RI / Faskes Kota Surabaya",
+                "sumber": "Kemenkes RI",
                 "fungsi": "Lokasi tujuan RS rujukan, analisis jarak radius 5 km, dan join jumlah faskes per kecamatan.",
                 "download_url": "/api/export/dataset/rumah_sakit",
             },
@@ -1321,7 +1404,7 @@ def _build_dataset_metadata() -> list[dict[str, Any]]:
                 "tipe": "Titik (Point)",
                 "jumlah": len(get_bottlenecks()),
                 "crs": "EPSG:32749 -> 4326",
-                "sumber": "OpenStreetMap (Perlintasan Rel KA)",
+                "sumber": "OpenStreetMap (OSM)",
                 "fungsi": "Titik hambatan perlintasan kereta api sebidang (penalti waktu tempuh & deteksi radius 3 km).",
                 "download_url": "/api/export/dataset/titik_bottleneck",
             },
@@ -1330,7 +1413,7 @@ def _build_dataset_metadata() -> list[dict[str, Any]]:
                 "tipe": "Poligon (MultiPolygon)",
                 "jumlah": len(get_kecamatan().get("features", [])),
                 "crs": "EPSG:32749 -> 4326",
-                "sumber": "BIG / Batas Administrasi Kota Surabaya",
+                "sumber": "BIG 1:25.000 (INA-Geoportal)",
                 "fungsi": "Perhitungan luas wilayah (Ha) dan zonasi ketimpangan akses RS (Aman / Buffer / Risiko Tinggi).",
                 "download_url": "/api/export/dataset/wilayah_kecamatan",
             },
@@ -1339,9 +1422,18 @@ def _build_dataset_metadata() -> list[dict[str, Any]]:
                 "tipe": "Garis (MultiLineString)",
                 "jumlah": len(get_jalan().get("features", [])),
                 "crs": "EPSG:32749 -> 4326",
-                "sumber": "OpenStreetMap / BIG",
-                "fungsi": "Visualisasi koridor jalan utama Surabaya & dasar rute jaringan jalan riil (OSRM / pgRouting).",
+                "sumber": "OSRM & INA-Geoportal (BIG 1:25.000)",
+                "fungsi": "Visualisasi koridor jalan utama Surabaya dengan nama jalan lengkap & dasar rute jaringan jalan riil (OSRM).",
                 "download_url": "/api/export/dataset/jaringan_jalan",
+            },
+            {
+                "layer": "rel_ka",
+                "tipe": "Garis (MultiLineString)",
+                "jumlah": len(get_rel_ka().get("features", [])),
+                "crs": "EPSG:32749 -> 4326",
+                "sumber": "INA-Geoportal (BIG 1:25.000)",
+                "fungsi": "Jaringan jalur rel kereta api resmi Kota Surabaya sebagai referensi koridor perkeretaapian & perlintasan.",
+                "download_url": "/api/export/dataset/rel_ka",
             },
         ]
 
@@ -1389,6 +1481,8 @@ def _build_dataset_geojson(layer: str) -> dict[str, Any] | None:
         return get_kecamatan()
     if layer == "jaringan_jalan":
         return get_jalan()
+    if layer == "rel_ka":
+        return get_rel_ka()
     if layer == "titik_bottleneck":
         return {
             "type": "FeatureCollection",
@@ -1418,12 +1512,13 @@ def app_ui(request: Request):
         "kecamatan": get_kecamatan(),
         "rumah_sakit": get_rumah_sakit(),
         "jaringan_jalan": get_jalan(),
+        "rel_ka": get_rel_ka(),
         "bottlenecks": get_bottlenecks(),
     }
     return ui_mod.build_app_ui(
         initial_page=initial_page,
         map_payload=map_payload,
-        geoserver_url=GEOSERVER_BASE_URL,
+        geoserver_url=_resolve_geoserver_url(request),
         dataset_metadata=_build_dataset_metadata(),
     )
 
@@ -1497,6 +1592,7 @@ def server(input: Inputs, output: Outputs, session: Session):
             basemap=str(state.get("basemap") or "esri_street"),
             show_kec=bool(state.get("show_kec", True)),
             show_jalan=bool(state.get("show_jalan", True)),
+            show_rel_ka=bool(state.get("show_rel_ka", True)),
             show_rs=bool(state.get("show_rs", True)),
             show_buffer=bool(state.get("show_buffer", True)),
             show_bn=bool(state.get("show_bn", True)),
@@ -1716,6 +1812,7 @@ async def _ep_api_export_pdf(request: Request) -> Response:
         basemap=request.query_params.get("basemap", "esri_street"),
         show_kec=_q_bool(request, "show_kec", True),
         show_jalan=_q_bool(request, "show_jalan", True),
+        show_rel_ka=_q_bool(request, "show_rel_ka", True),
         show_rs=_q_bool(request, "show_rs", True),
         show_buffer=_q_bool(request, "show_buffer", True),
         show_bn=_q_bool(request, "show_bn", True),
@@ -1731,6 +1828,199 @@ async def _ep_api_export_pdf(request: Request) -> Response:
     )
 
 
+_OGC_LAYERS: dict[str, tuple[str, str]] = {
+    "rumah_sakit": ("Sebaran Rumah Sakit Surabaya", "PointPropertyType"),
+    "titik_bottleneck": ("Titik Bottleneck Perlintasan Rel KA", "PointPropertyType"),
+    "wilayah_kecamatan": ("Batas Administrasi Kecamatan Surabaya", "MultiPolygonPropertyType"),
+    "jaringan_jalan": ("Jaringan Jalan Utama Surabaya", "MultiLineStringPropertyType"),
+    "rel_ka": ("Jalur Rel Kereta Api Surabaya (RBI 25K)", "MultiLineStringPropertyType"),
+}
+
+
+def _ogc_param(request: Request, name: str, default: str = "") -> str:
+    for k, v in request.query_params.items():
+        if k.lower() == name.lower():
+            return v
+    return default
+
+
+def _gml_geom(geom: dict[str, Any]) -> str:
+    gtype = geom.get("type", "")
+    coords = geom.get("coordinates", [])
+
+    def _pts(seq) -> str:
+        return " ".join(f"{pt[0]} {pt[1]}" for pt in seq)
+
+    if gtype == "Point":
+        return f'<gml:Point srsName="EPSG:4326"><gml:pos>{coords[0]} {coords[1]}</gml:pos></gml:Point>'
+    if gtype == "LineString":
+        return f'<gml:LineString srsName="EPSG:4326"><gml:posList>{_pts(coords)}</gml:posList></gml:LineString>'
+    if gtype == "MultiLineString":
+        members = "".join(f"<gml:lineStringMember><gml:LineString><gml:posList>{_pts(ln)}</gml:posList></gml:LineString></gml:lineStringMember>" for ln in coords)
+        return f'<gml:MultiLineString srsName="EPSG:4326">{members}</gml:MultiLineString>'
+    if gtype == "Polygon":
+        ext = f"<gml:exterior><gml:LinearRing><gml:posList>{_pts(coords[0])}</gml:posList></gml:LinearRing></gml:exterior>"
+        return f'<gml:Polygon srsName="EPSG:4326">{ext}</gml:Polygon>'
+    if gtype == "MultiPolygon":
+        members = "".join(
+            f"<gml:polygonMember><gml:Polygon><gml:exterior><gml:LinearRing><gml:posList>{_pts(poly[0])}</gml:posList></gml:LinearRing></gml:exterior></gml:Polygon></gml:polygonMember>"
+            for poly in coords if poly
+        )
+        return f'<gml:MultiPolygon srsName="EPSG:4326">{members}</gml:MultiPolygon>'
+    return ""
+
+
+async def _ep_ogc_wfs(request: Request) -> Response:
+    if _ogc_param(request, "service").upper() == "WMS":
+        return await _ep_ogc_wms(request)
+    from xml.sax.saxutils import escape
+
+    req = _ogc_param(request, "request", "GetCapabilities").lower()
+    base = _resolve_geoserver_url(request)
+    wfs_url = f"{base}/wfs"
+
+    if req == "getcapabilities":
+        ft_xml = "".join(
+            f"""<FeatureType><Name>Geomedis:{name}</Name><Title>{escape(title)}</Title><DefaultSRS>EPSG:4326</DefaultSRS><OutputFormats><Format>application/json</Format><Format>text/xml; subtype=gml/3.1.1</Format></OutputFormats><ows:WGS84BoundingBox><ows:LowerCorner>112.50 -7.38</ows:LowerCorner><ows:UpperCorner>112.88 -7.12</ows:UpperCorner></ows:WGS84BoundingBox></FeatureType>"""
+            for name, (title, _) in _OGC_LAYERS.items()
+        )
+        xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<wfs:WFS_Capabilities version="1.1.0" xmlns:wfs="http://www.opengis.net/wfs" xmlns:ows="http://www.opengis.net/ows" xmlns:gml="http://www.opengis.net/gml" xmlns:ogc="http://www.opengis.net/ogc" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:Geomedis="http://geomedis.surabaya">
+  <ows:ServiceIdentification><ows:Title>GeoMedis Surabaya WFS</ows:Title><ows:ServiceType>WFS</ows:ServiceType><ows:ServiceTypeVersion>1.1.0</ows:ServiceTypeVersion></ows:ServiceIdentification>
+  <ows:OperationsMetadata>
+    <ows:Operation name="GetCapabilities"><ows:DCP><ows:HTTP><ows:Get xlink:href="{escape(wfs_url)}"/></ows:HTTP></ows:DCP></ows:Operation>
+    <ows:Operation name="DescribeFeatureType"><ows:DCP><ows:HTTP><ows:Get xlink:href="{escape(wfs_url)}"/></ows:HTTP></ows:DCP></ows:Operation>
+    <ows:Operation name="GetFeature"><ows:DCP><ows:HTTP><ows:Get xlink:href="{escape(wfs_url)}"/></ows:HTTP></ows:DCP><ows:Parameter name="outputFormat"><ows:Value>application/json</ows:Value><ows:Value>text/xml; subtype=gml/3.1.1</ows:Value></ows:Parameter></ows:Operation>
+  </ows:OperationsMetadata>
+  <FeatureTypeList>{ft_xml}</FeatureTypeList>
+</wfs:WFS_Capabilities>"""
+        return Response(content=xml, media_type="text/xml; charset=utf-8")
+
+    raw_type = (_ogc_param(request, "typeName") or _ogc_param(request, "typeNames") or "rumah_sakit").split(",")[0]
+    layer = raw_type.split(":")[-1]
+    if layer not in _OGC_LAYERS:
+        return Response(content=f"Unknown layer: {layer}", status_code=400)
+
+    if req == "describefeaturetype":
+        _, gml_prop = _OGC_LAYERS[layer]
+        xsd = f"""<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:gml="http://www.opengis.net/gml" xmlns:Geomedis="http://geomedis.surabaya" targetNamespace="http://geomedis.surabaya" elementFormDefault="qualified">
+  <xsd:import namespace="http://www.opengis.net/gml" schemaLocation="http://schemas.opengis.net/gml/3.1.1/base/gml.xsd"/>
+  <xsd:element name="{layer}" type="Geomedis:{layer}Type" substitutionGroup="gml:_Feature"/>
+  <xsd:complexType name="{layer}Type"><xsd:complexContent><xsd:extension base="gml:AbstractFeatureType"><xsd:sequence>
+    <xsd:element name="geom" type="gml:{gml_prop}" minOccurs="0"/>
+  </xsd:sequence></xsd:extension></xsd:complexContent></xsd:complexType>
+</xsd:schema>"""
+        return Response(content=xsd, media_type="text/xml; charset=utf-8")
+
+    fc = _build_dataset_geojson(layer) or {"type": "FeatureCollection", "features": []}
+    fmt = _ogc_param(request, "outputFormat", "").lower()
+    if "json" in fmt:
+        return JSONResponse(fc)
+
+    max_f = int(_ogc_param(request, "maxFeatures") or _ogc_param(request, "count") or "0")
+    feats = fc.get("features", [])[:max_f] if max_f > 0 else fc.get("features", [])
+    members = []
+    for idx, feat in enumerate(feats, start=1):
+        props_xml = "".join(f"<Geomedis:{k}>{escape(str(v))}</Geomedis:{k}>" for k, v in (feat.get("properties") or {}).items() if v is not None)
+        g_xml = _gml_geom(feat.get("geometry") or {})
+        members.append(f'<gml:featureMember><Geomedis:{layer} gml:id="{layer}.{idx}">{props_xml}<Geomedis:geom>{g_xml}</Geomedis:geom></Geomedis:{layer}></gml:featureMember>')
+    gml = f'<?xml version="1.0" encoding="UTF-8"?><wfs:FeatureCollection xmlns:wfs="http://www.opengis.net/wfs" xmlns:gml="http://www.opengis.net/gml" xmlns:Geomedis="http://geomedis.surabaya">{"".join(members)}</wfs:FeatureCollection>'
+    return Response(content=gml, media_type="text/xml; charset=utf-8")
+
+
+async def _ep_ogc_wms(request: Request) -> Response:
+    if _ogc_param(request, "service").upper() == "WFS":
+        return await _ep_ogc_wfs(request)
+    from xml.sax.saxutils import escape
+
+    req = _ogc_param(request, "request", "GetCapabilities").lower()
+    base = _resolve_geoserver_url(request)
+    wms_url = f"{base}/wms"
+
+    if req == "getcapabilities":
+        layers_xml = "".join(
+            f"""<Layer queryable="1"><Name>Geomedis:{name}</Name><Title>{escape(title)}</Title><CRS>CRS:84</CRS><CRS>EPSG:4326</CRS><CRS>EPSG:3857</CRS><EX_GeographicBoundingBox><westBoundLongitude>112.50</westBoundLongitude><eastBoundLongitude>112.88</eastBoundLongitude><southBoundLatitude>-7.38</southBoundLatitude><northBoundLatitude>-7.12</northBoundLatitude></EX_GeographicBoundingBox></Layer>"""
+            for name, (title, _) in _OGC_LAYERS.items()
+        )
+        xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<WMS_Capabilities version="1.3.0" xmlns="http://www.opengis.net/wms" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <Service><Name>WMS</Name><Title>GeoMedis Surabaya WMS</Title></Service>
+  <Capability>
+    <Request>
+      <GetCapabilities><Format>text/xml</Format><DCPType><HTTP><Get><OnlineResource xlink:type="simple" xlink:href="{escape(wms_url)}"/></Get></HTTP></DCPType></GetCapabilities>
+      <GetMap><Format>image/png</Format><DCPType><HTTP><Get><OnlineResource xlink:type="simple" xlink:href="{escape(wms_url)}"/></Get></HTTP></DCPType></GetMap>
+    </Request>
+    <Layer><Title>GeoMedis Surabaya</Title><CRS>CRS:84</CRS><CRS>EPSG:4326</CRS><CRS>EPSG:3857</CRS>{layers_xml}</Layer>
+  </Capability>
+</WMS_Capabilities>"""
+        return Response(content=xml, media_type="text/xml; charset=utf-8")
+
+    if req == "getmap":
+        from PIL import Image, ImageDraw
+        from pyproj import Transformer
+
+        w = max(64, min(2048, int(_ogc_param(request, "width", "512"))))
+        h = max(64, min(2048, int(_ogc_param(request, "height", "512"))))
+        crs = (_ogc_param(request, "crs") or _ogc_param(request, "srs") or "EPSG:4326").upper()
+        bbox = [float(x) for x in (_ogc_param(request, "bbox", "112.55,-7.36,112.85,-7.18")).split(",")]
+        # WMS 1.3.0 EPSG:4326 uses lat,lon axis order (ymin,xmin,ymax,xmax)
+        if crs == "EPSG:4326" and _ogc_param(request, "version", "1.3.0").startswith("1.3"):
+            ymin, xmin, ymax, xmax = bbox
+        else:
+            xmin, ymin, xmax, ymax = bbox
+        if crs == "EPSG:3857":
+            tr = Transformer.from_crs("EPSG:3857", "EPSG:4326", always_xy=True)
+            xmin, ymin = tr.transform(xmin, ymin)
+            xmax, ymax = tr.transform(xmax, ymax)
+
+        dx = (xmax - xmin) or 1e-6
+        dy = (ymax - ymin) or 1e-6
+
+        def _px(lon: float, lat: float) -> tuple[float, float]:
+            return ((lon - xmin) / dx * w, (ymax - lat) / dy * h)
+
+        img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(img, "RGBA")
+        req_layers = [s.split(":")[-1] for s in _ogc_param(request, "layers", "rumah_sakit").split(",") if s.strip()]
+        styles = {
+            "wilayah_kecamatan": ((18, 184, 176, 45), (25, 90, 95, 210), 2),
+            "jaringan_jalan": (None, (51, 65, 85, 190), 2),
+            "rel_ka": (None, (120, 53, 15, 230), 2),
+            "titik_bottleneck": ((186, 60, 40, 230), (255, 255, 255, 240), 4),
+            "rumah_sakit": ((25, 90, 95, 240), (255, 255, 255, 255), 5),
+        }
+        for lyr in req_layers:
+            if lyr not in styles:
+                continue
+            fill_c, stroke_c, sz = styles[lyr]
+            for feat in (_build_dataset_geojson(lyr) or {}).get("features", []):
+                g = feat.get("geometry") or {}
+                gt, gc = g.get("type"), g.get("coordinates") or []
+                if gt == "Point" and len(gc) >= 2:
+                    x, y = _px(gc[0], gc[1])
+                    draw.ellipse([x - sz, y - sz, x + sz, y + sz], fill=fill_c, outline=stroke_c, width=1)
+                elif gt in ("LineString", "MultiLineString"):
+                    for ln in ([gc] if gt == "LineString" else gc):
+                        if len(ln) >= 2:
+                            draw.line([_px(p[0], p[1]) for p in ln], fill=stroke_c, width=sz)
+                elif gt in ("Polygon", "MultiPolygon"):
+                    for poly in ([gc] if gt == "Polygon" else gc):
+                        if poly and len(poly[0]) >= 3:
+                            pts = [_px(p[0], p[1]) for p in poly[0]]
+                            draw.polygon(pts, fill=fill_c, outline=stroke_c)
+        buf = io.BytesIO()
+        img.save(buf, format="PNG")
+        return Response(content=buf.getvalue(), media_type="image/png")
+
+    return Response(content="Unsupported WMS request", status_code=400)
+
+
+async def _ep_ogc_ows(request: Request) -> Response:
+    svc = _ogc_param(request, "service", "WFS").upper()
+    return await (_ep_ogc_wms(request) if svc == "WMS" else _ep_ogc_wfs(request))
+
+
 async def _ep_strip_slash(request: Request) -> RedirectResponse:
     return RedirectResponse(url=request.url.path.rstrip("/"), status_code=302)
 
@@ -1741,7 +2031,7 @@ class GeoMedisShinyApp(App):
     def init_starlette_app(self):
         starlette_app = super().init_starlette_app()
         page_paths = ("/peta", "/dashboard", "/katalog", "/wms-wfs", "/tentang")
-        extra_routes = [
+        extra_routes: list[BaseRoute] = [
             Route("/static/styles.css", _ep_css, methods=["GET"]),
             Route("/static/Logo.png", _ep_logo, methods=["GET"]),
             Route("/api/health", _ep_api_health, methods=["GET"]),
@@ -1754,6 +2044,9 @@ class GeoMedisShinyApp(App):
             Route("/api/export/dataset/{layer}", _ep_api_export_dataset, methods=["GET"]),
             Route("/api/export/geojson", _ep_api_export_geojson, methods=["GET"]),
             Route("/api/export/pdf", _ep_api_export_pdf, methods=["GET"]),
+            Route("/geoserver/Geomedis/wfs", _ep_ogc_wfs, methods=["GET", "POST"]),
+            Route("/geoserver/Geomedis/wms", _ep_ogc_wms, methods=["GET", "POST"]),
+            Route("/geoserver/Geomedis/ows", _ep_ogc_ows, methods=["GET", "POST"]),
         ]
         for p in page_paths:
             extra_routes.append(WebSocketRoute(f"{p}/websocket/", self._on_connect_cb))

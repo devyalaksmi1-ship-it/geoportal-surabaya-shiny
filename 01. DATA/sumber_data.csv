@@ -1,6 +1,6 @@
-kode_sumber,nama_file_lokal,instansi_penyedia,tautan_akses,tanggal_unduh,sistem_koordinat,lisensi
-SRC01,wilayah_kecamatan.geojson,OpenStreetMap Contributors (via Overpass Turbo),https://overpass-turbo.eu/,2026-11-26,EPSG:4326,Open Database License (ODbL)
-SRC02,jaringan_jalan_utama.geojson,OpenStreetMap Contributors (via Overpass Turbo),https://overpass-turbo.eu/,2026-11-26,EPSG:4326,Open Database License (ODbL)
-SRC03,rumah_sakit.geojson,Kementerian Kesehatan RI (Direktorat Jenderal Pelayanan Kesehatan),https://sirs.kemkes.go.id/fo/,2026-11-26,EPSG:4326,Data Publik Pemerintah RI (Atribusi Kemenkes RI)
-SRC04,bottleneck_rel_ka.json,OpenStreetMap Contributors (via Overpass Turbo),https://overpass-turbo.eu/,2026-11-26,EPSG:4326,Open Database License (ODbL)
-SRC05,road_graph.json,OpenStreetMap Contributors (Hasil Olahan Kelompok),https://overpass-turbo.eu/,2026-11-26,EPSG:4326,Open Database License (ODbL)
+kode_data,nama_file,layer_postgis,tipe_geometri,sumber_instansi,tahun,crs_asal,crs_penyimpanan,keterangan
+DS01,rumah_sakit.geojson,rumah_sakit,Point,Kemenkes RI,2026,EPSG:4326,EPSG:32749,Data titik 68 fasilitas kesehatan rumah sakit rujukan di Kota Surabaya beserta kelas RS alamat dan nomor telepon.
+DS02,bottleneck_rel_ka.json,titik_bottleneck,Point,OpenStreetMap (OSM),2026,EPSG:4326,EPSG:32749,Data 160 titik perlintasan sebidang rel kereta api di Kota Surabaya sebagai faktor penalti waktu tempuh.
+DS03,wilayah_kecamatan.geojson,wilayah_kecamatan,MultiPolygon,BIG 1:25.000 (INA-Geoportal),2026,EPSG:4326,EPSG:32749,Batas administrasi 31 kecamatan di Kota Surabaya untuk perhitungan luas wilayah dan analisis zonasi disparitas RS.
+DS04,jaringan_jalan_bernama.geojson,jaringan_jalan,MultiLineString,OSRM & INA-Geoportal (BIG 1:25.000),2026,EPSG:4326,EPSG:32749,Geometri jaringan jalan utama Kota Surabaya dari RBI BIG yang diperkaya atribut nama_jalan melalui spatial join dengan data jalan OpenStreetMap serta panjang segmen (meter).
+DS05,rel_ka.geojson,rel_ka,MultiLineString,INA-Geoportal (BIG 1:25.000),2022,EPSG:4326,EPSG:32749,Jaringan jalur rel kereta api Kota Surabaya resmi dari RBI 1:25.000 BIG (layer RELKA_LN_25K) dengan atribut standar KUGI.

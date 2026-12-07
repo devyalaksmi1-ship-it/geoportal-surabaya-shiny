@@ -53,7 +53,18 @@ CREATE TABLE IF NOT EXISTS titik_bottleneck (
 );
 CREATE INDEX IF NOT EXISTS idx_titik_bottleneck_geom ON titik_bottleneck USING GIST (geom);
 
--- 5. Tabel Metadata Dataset
+-- 5. Tabel Jalur Rel Kereta Api (RBI 25K BIG / INA-Geoportal)
+CREATE TABLE IF NOT EXISTS rel_ka (
+    id SERIAL PRIMARY KEY,
+    nama_objek VARCHAR(250),
+    fcode VARCHAR(50),
+    remark VARCHAR(250),
+    panjang_m DOUBLE PRECISION,
+    geom GEOMETRY(MultiLineString, 32749) NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_rel_ka_geom ON rel_ka USING GIST (geom);
+
+-- 6. Tabel Metadata Dataset
 CREATE TABLE IF NOT EXISTS dataset_metadata (
     id SERIAL PRIMARY KEY,
     kode_dataset VARCHAR(16) UNIQUE NOT NULL,
