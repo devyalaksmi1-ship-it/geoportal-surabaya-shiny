@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="01.%20DATA/Logo.png" alt="Logo GeoMedis" width="130">
+<img src="01.%20DATA/Logo.png" alt="Logo GeoMedis" width="120">
 
 # Geoportal GeoMedis Surabaya
 
@@ -17,9 +17,11 @@
 [Portal Layanan WMS/WFS](https://azelsva-geomedicsurabaya.share.connect.posit.cloud/wms-wfs) |
 [Panduan Layanan](PANDUAN_LAYANAN.md)
 
-<img src="docs/images/peta-utama.png" alt="Halaman peta Geoportal GeoMedis Surabaya" width="900">
-
 </div>
+
+![Halaman peta Geoportal GeoMedis Surabaya](gambar_untuk_readme/1_peta-utama.png)
+
+
 
 ---
 
@@ -76,23 +78,25 @@ Fitur teknis lainnya:
 
 ## Tampilan Aplikasi
 
-### Rute layanan kesehatan dan tabel prioritas rumah sakit
-![Rute layanan kesehatan](docs/images/peta-utama.png)
-
 ### Persebaran layanan: ketimpangan akses rumah sakit per kecamatan
-![Dashboard](docs/images/dashboard.png)
+
+![Dashboard persebaran layanan](gambar_untuk_readme/3_dashboard.png)
 
 ### Katalog rumah sakit Kemenkes RI
-![Katalog rumah sakit](docs/images/katalog.png)
+
+![Katalog rumah sakit](gambar_untuk_readme/4_katalog.png)
 
 ### Portal layanan WMS/WFS
-![Portal WMS/WFS](docs/images/wms-wfs.png)
+
+![Portal layanan WMS/WFS](gambar_untuk_readme/5_wms-wfs.png)
 
 ### Layer dimuat pada QGIS
-![Layer pada QGIS](docs/images/qgis-wms-wfs.png)
+
+![Layer pada QGIS](gambar_untuk_readme/6_qgis.png)
 
 ### Peta kartografi A3 (hasil ekspor PDF)
-![Peta kartografi A3](docs/images/peta-a3.png)
+
+![Peta kartografi A3](gambar_untuk_readme/7_peta-a3.png)
 
 ---
 
@@ -100,15 +104,11 @@ Fitur teknis lainnya:
 
 Basis data PostgreSQL/PostGIS menjadi sumber data tunggal. Geoportal membaca basis data tersebut secara langsung, sedangkan GeoServer membacanya untuk menyediakan layanan OGC yang digunakan oleh QGIS.
 
-<div align="center">
-  <img src="docs/images/arsitektur-sistem.png" alt="Arsitektur sistem" width="820">
-</div>
+![Arsitektur sistem](gambar_untuk_readme/8_arsitektur-sistem.png)
 
 Alur pengerjaan dari pengumpulan data hingga publikasi ditunjukkan pada diagram berikut.
 
-<div align="center">
-  <img src="docs/images/alur-penelitian.png" alt="Diagram alir penelitian" width="420">
-</div>
+![Diagram alir penelitian](gambar_untuk_readme/9_alur-penelitian.png)
 
 ---
 
@@ -146,9 +146,7 @@ Keterangan metadata dan sumber data lengkap tersedia pada berkas `metadata.csv` 
 
 Basis data `geomedis_surabaya` terdiri atas enam tabel dengan indeks spasial GiST pada kolom `geom`.
 
-<div align="center">
-  <img src="docs/images/erd.png" alt="Diagram ERD basis data" width="800">
-</div>
+
 
 | Tabel | Geometri | Keterangan |
 | --- | --- | --- |
@@ -213,8 +211,7 @@ Jam sibuk ditetapkan pukul 06.30 sampai 09.00 dan pukul 16.00 sampai 19.30 WIB. 
 ├── 03. SCRIPT/
 │   ├── 01_Program.py            # Backend: analisis, routing, API, ekspor, WMS/WFS
 │   └── 02_UI.py                 # Antarmuka: CSS, JavaScript, Leaflet
-├── docs/
-│   └── images/                  # Gambar untuk dokumentasi
+├── gambar_untuk_readme/         # Gambar untuk dokumentasi
 ├── app.py                       # Entrypoint untuk perintah shiny run
 ├── main.py                      # Entrypoint ASGI (uvicorn dan layanan hosting)
 ├── requirements.txt
@@ -258,16 +255,16 @@ Selanjutnya buka `http://127.0.0.1:8000` pada peramban. Apabila PostgreSQL tidak
 3. Impor data dari folder `01. DATA/`.
 
 ```powershell
-$env:PGPASSWORD = "PASSWORD_POSTGRES_KAMU"
+$env:PGPASSWORD = Read-Host "Masukkan kata sandi PostgreSQL"
 python "03. SCRIPT\01_Program.py" --import-postgis
 ```
 
-Variabel lingkungan lain yang dapat diatur adalah `PGHOST` (bawaan `localhost`), `PGPORT` (bawaan `5432`), `PGUSER` (bawaan `postgres`), dan `PGDATABASE` (bawaan `geomedis_surabaya`). Variabel tersebut dapat disimpan pada berkas `.env` di folder proyek.
+Variabel lingkungan lain yang dapat diatur adalah `PGHOST` (bawaan `localhost`), `PGPORT` (bawaan `5432`), `PGUSER` (bawaan `postgres`), dan `PGDATABASE` (bawaan `geomedis_surabaya`). Variabel tersebut dapat disimpan pada berkas `.env` di folder proyek, yang diisi oleh masing-masing pengguna pada komputernya sendiri.
 
 **Alternatif: memulihkan basis data dari `backup.dump`**
 
 ```powershell
-$env:PGPASSWORD = "PASSWORD_POSTGRES_KAMU"
+$env:PGPASSWORD = Read-Host "Masukkan kata sandi PostgreSQL"
 createdb -U postgres geomedis_surabaya
 psql -U postgres -d geomedis_surabaya -c "CREATE EXTENSION postgis;"
 pg_restore -U postgres -d geomedis_surabaya --no-owner "02. SQL\backup.dump"
@@ -276,11 +273,11 @@ pg_restore -U postgres -d geomedis_surabaya --no-owner "02. SQL\backup.dump"
 ### 4. Menjalankan aplikasi dengan PostGIS aktif
 
 ```powershell
-$env:PGPASSWORD = "PASSWORD_POSTGRES_KAMU"
+$env:PGPASSWORD = Read-Host "Masukkan kata sandi PostgreSQL"
 python "03. SCRIPT\01_Program.py"
 ```
 
-> **Catatan keamanan:** berkas `.env` menyimpan kata sandi basis data dan telah dikecualikan melalui `.gitignore`. Berkas tersebut tidak boleh diunggah ke repository.
+> **Catatan keamanan:** kata sandi basis data tidak dicantumkan di repository ini. Perintah di atas meminta kata sandi saat dijalankan, sehingga tidak tersimpan pada berkas apa pun. Berkas `.env` dikecualikan melalui `.gitignore` dan tidak boleh diunggah.
 
 ---
 
@@ -361,6 +358,7 @@ Departemen Teknik Geomatika, FTSPK, Institut Teknologi Sepuluh Nopember (ITS), S
   &nbsp;&nbsp;&nbsp;
   <img src="01.%20DATA/logo_geomatika.png" alt="Logo Departemen Teknik Geomatika" height="70">
 </div>
+
 
 ---
 
