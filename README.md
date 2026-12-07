@@ -4,7 +4,7 @@
 
 # GeoMedis Surabaya
 
-**WebGIS Aksesibilitas Rumah Sakit, Titik *Bottleneck* Perlintasan Rel KA, dan Zonasi Risiko Kota Surabaya**
+**Geoportal Aksesibilitas Rumah Sakit, Titik *Bottleneck* Perlintasan Rel KA, dan Zonasi Risiko Kota Surabaya**
 
 ![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![Shiny](https://img.shields.io/badge/Shiny_for_Python-1.0%2B-4F9DA6)
