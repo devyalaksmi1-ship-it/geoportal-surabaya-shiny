@@ -59,11 +59,11 @@ Proyek ini adalah **Tugas Besar Infrastruktur Informasi Geospasial (IIG)**, Depa
 
 | Halaman | Fungsi |
 | --- | --- |
-| 🗺️ `/peta` | Peta interaktif 5 layer, rute ke rumah sakit, tombol *Gunakan Lokasi Saya*, pilihan *Detour Flyover*, analisis PostGIS, dan unduh peta A3 (PDF) |
-| 📊 `/dashboard` | Statistik ketimpangan akses rumah sakit per kecamatan, ekspor CSV dan PDF |
-| 🏥 `/katalog` | Daftar 68 rumah sakit beserta saringan kelas, ekspor CSV |
-| 🔌 `/wms-wfs` | Alamat layanan WMS/WFS dengan tombol salin dan contoh GeoJSON |
-| ℹ️ `/tentang` | Profil tugas, metadata dataset (unduh GeoJSON per layer), dan ringkasan 3 fungsi PostGIS |
+|`/peta` | Peta interaktif 5 layer, rute ke rumah sakit, tombol *Gunakan Lokasi Saya*, pilihan *Detour Flyover*, analisis PostGIS, dan unduh peta A3 (PDF) |
+|`/dashboard` | Statistik ketimpangan akses rumah sakit per kecamatan, ekspor CSV dan PDF |
+|`/katalog` | Daftar 68 rumah sakit beserta saringan kelas, ekspor CSV |
+|`/wms-wfs` | Alamat layanan WMS/WFS dengan tombol salin dan contoh GeoJSON |
+|`/tentang` | Profil tugas, metadata dataset (unduh GeoJSON per layer), dan ringkasan 3 fungsi PostGIS |
 
 Fitur teknis lain:
 
@@ -74,26 +74,32 @@ Fitur teknis lain:
 
 ---
 
-## 🖼️ Tampilan Aplikasi
+## Tampilan Aplikasi
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/rute-rs.png" alt="Rute ke rumah sakit"><br><sub><b>Rute dan tabel prioritas rumah sakit</b></sub></td>
-    <td width="50%"><img src="docs/images/dashboard.png" alt="Dashboard"><br><sub><b>Dashboard ketimpangan akses per kecamatan</b></sub></td>
+    <td width="50%"><img src="<img width="634" height="329" alt="image" src="https://github.com/user-attachments/assets/a9562081-fd59-47f7-b79e-2121e5700663" />
+" alt="Rute ke rumah sakit"><br><sub><b>Rute dan tabel prioritas rumah sakit</b></sub></td>
+    <td width="50%"><img src="<img width="631" height="329" alt="image" src="https://github.com/user-attachments/assets/0c062746-997b-410d-8719-375b1ac0a261" />
+" alt="Dashboard"><br><sub><b>Dashboard ketimpangan akses per kecamatan</b></sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/images/katalog.png" alt="Katalog rumah sakit"><br><sub><b>Katalog 68 rumah sakit</b></sub></td>
-    <td width="50%"><img src="docs/images/wms-wfs.png" alt="Portal WMS/WFS"><br><sub><b>Portal layanan WMS/WFS</b></sub></td>
+    <td width="50%"><img src="<img width="632" height="332" alt="image" src="https://github.com/user-attachments/assets/c1a90737-37fc-460e-85e6-d96043a55080" />
+" alt="Katalog rumah sakit"><br><sub><b>Katalog 68 rumah sakit</b></sub></td>
+    <td width="50%"><img src="<img width="640" height="329" alt="image" src="https://github.com/user-attachments/assets/682d4843-3500-4737-825d-2ca0cb19a2c2" />
+" alt="Portal WMS/WFS"><br><sub><b>Portal layanan WMS/WFS</b></sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/images/qgis-wms-wfs.png" alt="Layer di QGIS"><br><sub><b>Layer WMS/WFS dimuat di QGIS</b></sub></td>
-    <td width="50%"><img src="docs/images/peta-a3.png" alt="Peta kartografi A3"><br><sub><b>Peta kartografi A3 (hasil ekspor PDF)</b></sub></td>
+    <td width="50%"><img src="<img width="591" height="371" alt="Screenshot 2026-12-03 224245" src="https://github.com/user-attachments/assets/f2877674-c004-4552-b675-54f943cb9710" />
+" alt="Layer di QGIS"><br><sub><b>Layer WMS/WFS dimuat di QGIS</b></sub></td>
+    <td width="50%"><img src="<img width="423" height="298" alt="image" src="https://github.com/user-attachments/assets/fd0effc1-5e65-4c6c-a7a2-c66d490c3e07" />
+" alt="Peta kartografi A3"><br><sub><b>Peta kartografi A3 (hasil ekspor PDF)</b></sub></td>
   </tr>
 </table>
 
 ---
 
-## 🏗️ Arsitektur dan Alur Penelitian
+## Arsitektur dan Alur Penelitian
 
 Basis data **PostgreSQL/PostGIS** menjadi sumber data tunggal. WebGIS membacanya langsung, sedangkan GeoServer membacanya untuk layanan OGC yang dipakai QGIS.
 
@@ -109,7 +115,7 @@ Alur pengerjaan dari pengumpulan data sampai publikasi:
 
 ---
 
-## 🧰 Teknologi
+## Teknologi
 
 | Lapisan | Teknologi |
 | --- | --- |
@@ -123,7 +129,7 @@ Alur pengerjaan dari pengumpulan data sampai publikasi:
 
 ---
 
-## 📦 Data
+## Data
 
 Semua dataset disimpan di folder `01. DATA/` (EPSG:4326) dan diimpor ke PostGIS dalam EPSG:32749 (UTM Zona 49S).
 
@@ -139,12 +145,13 @@ Metadata dan sumber lengkap ada di `metadata.csv` dan `sumber_data.csv`.
 
 ---
 
-## 🗄️ Basis Data PostGIS
+## Basis Data PostGIS
 
 Basis data `geomedis_surabaya` memiliki **6 tabel** dengan indeks spasial GiST pada kolom `geom`.
 
 <div align="center">
-  <img src="docs/images/erd.png" alt="ERD basis data" width="800">
+  <img src="<img width="607" height="641" alt="image" src="https://github.com/user-attachments/assets/ce1ac0b8-150c-47e8-a42e-4783d3c43972" />
+" alt="ERD basis data" width="800">
 </div>
 
 | Tabel | Geometri | Keterangan |
@@ -166,7 +173,7 @@ Tiga fungsi analisis spasial dibuat di `02. SQL/04_views_functions.sql`:
 
 ---
 
-## 🔬 Metode Analisis
+## Metode Analisis
 
 **Status zona kecamatan**
 
@@ -196,7 +203,7 @@ Jam sibuk ditetapkan pukul 06.30–09.00 dan 16.00–19.30 WIB. Jika OSRM tidak 
 
 ---
 
-## 📁 Struktur Direktori
+## Struktur Direktori
 
 ```text
 /
@@ -224,7 +231,7 @@ Jam sibuk ditetapkan pukul 06.30–09.00 dan 16.00–19.30 WIB. Jika OSRM tidak 
 
 ---
 
-## 🚀 Cara Menjalankan
+## Cara Menjalankan
 
 ### Prasyarat
 
@@ -277,11 +284,11 @@ $env:PGPASSWORD = "PASSWORD_POSTGRES_KAMU"
 python "03. SCRIPT\01_Program.py"
 ```
 
-> ⚠️ **Keamanan:** berkas `.env` berisi kata sandi basis data dan sudah dikecualikan lewat `.gitignore`. Jangan pernah meng-*commit* berkas ini.
+> **Keamanan:** berkas `.env` berisi kata sandi basis data dan sudah dikecualikan lewat `.gitignore`. Jangan pernah meng-*commit* berkas ini.
 
 ---
 
-## 🔌 Layanan WMS/WFS dan API
+## Layanan WMS/WFS dan API
 
 Layer dipublikasikan melalui GeoServer (workspace `Geomedis`) dan juga tersedia lewat endpoint bawaan aplikasi, sehingga tetap dapat dipakai di QGIS ketika GeoServer tidak berjalan.
 
@@ -316,7 +323,7 @@ Layer: `rumah_sakit`, `wilayah_kecamatan`, `jaringan_jalan`, dan `titik_bottlene
 
 ---
 
-## ☁️ Publikasi (Deployment)
+## Publikasi (Deployment)
 
 Aplikasi dipublikasikan di **Posit Connect Cloud** dengan menghubungkan repository ini. Dependensi dibaca dari `requirements.txt` dan `pyproject.toml`, dengan `main.py` sebagai entrypoint (`main:app`). Karena lingkungan publikasi tidak memiliki PostgreSQL maupun GeoServer, aplikasi berjalan dengan data cadangan dan endpoint WMS/WFS bawaan.
 
@@ -324,7 +331,7 @@ Aplikasi dipublikasikan di **Posit Connect Cloud** dengan menghubungkan reposito
 
 ---
 
-## 📈 Ringkasan Hasil
+## Ringkasan Hasil
 
 Dari analisis disparitas pada 31 kecamatan dan 68 rumah sakit:
 
@@ -340,7 +347,7 @@ Dari analisis disparitas pada 31 kecamatan dan 68 rumah sakit:
 
 ---
 
-## 👥 Tim Penyusun
+## Tim Penyusun
 
 | No. | Nama | NRP |
 | --- | --- | --- |
