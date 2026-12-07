@@ -76,37 +76,34 @@ Fitur teknis lain:
 
 ## Tampilan Aplikasi
 
-<table>
-  <tr>
-    <td width="50%"><img src="docs/images/rute-rs.png" alt="Rute ke rumah sakit"><br><sub><b>Rute dan tabel prioritas rumah sakit</b></sub></td>
-    <td width="50%"><img src="docs/images/dashboard.png" alt="Dashboard"><br><sub><b>Dashboard ketimpangan akses per kecamatan</b></sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/images/katalog.png" alt="Katalog rumah sakit"><br><sub><b>Katalog 68 rumah sakit</b></sub></td>
-    <td width="50%"><img src="docs/images/wms-wfs.png" alt="Portal WMS/WFS"><br><sub><b>Portal layanan WMS/WFS</b></sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/images/qgis-wms-wfs.png" alt="Layer di QGIS"><br><sub><b>Layer WMS/WFS dimuat di QGIS</b></sub></td>
-    <td width="50%"><img src="docs/images/peta-a3.png" alt="Peta kartografi A3"><br><sub><b>Peta kartografi A3 (hasil ekspor PDF)</b></sub></td>
-  </tr>
-</table>
- 
+## Tampilan Aplikasi
+
+### Rute dan tabel prioritas rumah sakit
+![Rute ke rumah sakit](docs/images/rute-rs.png)
+
+### Dashboard ketimpangan akses per kecamatan
+![Dashboard](docs/images/dashboard.png)
+
+### Katalog 68 rumah sakit
+![Katalog rumah sakit](docs/images/katalog.png)
+
+### Portal layanan WMS/WFS
+![Portal WMS/WFS](docs/images/wms-wfs.png)
+
+### Layer WMS/WFS di QGIS
+![Layer di QGIS](docs/images/qgis-wms-wfs.png)
+
+### Peta kartografi A3
+![Peta kartografi A3](docs/images/peta-a3.png)
+
 ---
 
 ## Arsitektur dan Alur Penelitian
 
-Basis data **PostgreSQL/PostGIS** menjadi sumber data tunggal. WebGIS membacanya langsung, sedangkan GeoServer membacanya untuk layanan OGC yang dipakai QGIS.
+![Arsitektur sistem](docs/images/arsitektur-sistem.png)
 
-<div align="center">
-  <img src="docs/images/arsitektur-sistem.png" alt="Arsitektur sistem" width="820">
-</div>
-
-Alur pengerjaan dari pengumpulan data sampai publikasi:
-
-<div align="center">
-  <img src="docs/images/alur-penelitian.png" alt="Diagram alir penelitian" width="420">
-</div>
-
+![Diagram alir penelitian](docs/images/alur-penelitian.png)
+ 
 ---
 
 ## Teknologi
