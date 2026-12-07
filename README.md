@@ -19,139 +19,165 @@
 
 </div>
 
-![Halaman peta Geoportal GeoMedis Surabaya](gambar_untuk_readme/1_peta-utama.png)
+---
 
+## About Project
 
+Repositori ini berisi tugas **Evaluasi Akhir Semester (EAS) Infrastruktur Informasi Geospasial (IIG)**, Departemen Teknik Geomatika, Fakultas Teknik Sipil, Perencanaan, dan Kebumian (FTSPK), Institut Teknologi Sepuluh Nopember (ITS), dengan wilayah studi **Kota Surabaya, Provinsi Jawa Timur**.
+
+Geoportal GeoMedis Surabaya menyajikan informasi spasial mengenai aksesibilitas rumah sakit rujukan yang menggabungkan tiga komponen utama dalam satu sistem terintegrasi:
+
+1. **Rute layanan kesehatan.** Pengguna menandai lokasi kejadian pada peta, kemudian sistem mencari rumah sakit terdekat berdasarkan rute jaringan jalan OSRM, kondisi jam sibuk, cuaca real-time, dan tundaan pada perlintasan sebidang rel kereta api.
+2. **Zonasi ketimpangan layanan kesehatan.** Setiap kecamatan dari 31 kecamatan di Kota Surabaya diklasifikasikan ke dalam status Aman, Risiko Sedang, atau Risiko Tinggi berdasarkan jumlah ketersediaan rumah sakit di wilayahnya.
+3. **Layanan data spasial terbuka.** Seluruh layer tersedia sebagai layanan standar OGC (WMS dan WFS) yang dapat dimuat langsung pada QGIS Desktop, serta dapat diunduh dalam format CSV, GeoJSON, dan peta kartografi berukuran A3 (PDF).
 
 ---
 
 ## Daftar Isi
 
-1. [Deskripsi](#deskripsi)
-2. [Fitur dan Halaman](#fitur-dan-halaman)
-3. [Tampilan Aplikasi](#tampilan-aplikasi)
-4. [Arsitektur dan Alur Penelitian](#arsitektur-dan-alur-penelitian)
-5. [Teknologi](#teknologi)
-6. [Data](#data)
-7. [Basis Data PostGIS](#basis-data-postgis)
-8. [Metode Analisis](#metode-analisis)
-9. [Struktur Direktori](#struktur-direktori)
-10. [Cara Menjalankan](#cara-menjalankan)
-11. [Layanan WMS/WFS dan API](#layanan-wmswfs-dan-api)
-12. [Publikasi](#publikasi)
-13. [Ringkasan Hasil](#ringkasan-hasil)
-14. [Tim Penyusun](#tim-penyusun)
-15. [Lisensi dan Sumber Data](#lisensi-dan-sumber-data)
+1. [About Project](#about-project)
+2. [Workflow](#workflow)
+3. [Fitur Geoportal](#fitur-geoportal)
+4. [Tampilan Aplikasi](#tampilan-aplikasi)
+5. [Wilayah Studi](#wilayah-studi)
+6. [Teknologi](#teknologi)
+7. [Data](#data)
+8. [Basis Data PostGIS](#basis-data-postgis)
+9. [Metode Analisis](#metode-analisis)
+10. [Struktur Direktori](#struktur-direktori)
+11. [Cara Menjalankan](#cara-menjalankan)
+12. [Layanan WMS/WFS dan API](#layanan-wmswfs-dan-api)
+13. [Publikasi](#publikasi)
+14. [Ringkasan Hasil](#ringkasan-hasil)
+15. [Catatan dan Keterbatasan](#catatan-dan-keterbatasan)
+16. [Tim Penyusun](#tim-penyusun)
+17. [Lisensi dan Sumber Data](#lisensi-dan-sumber-data)
 
 ---
 
-## Deskripsi
+## Workflow
 
-Geoportal GeoMedis Surabaya merupakan geoportal yang menyajikan informasi spasial mengenai aksesibilitas rumah sakit rujukan di Kota Surabaya. Geoportal ini menggabungkan tiga komponen dalam satu sistem.
+Basis data PostgreSQL/PostGIS menjadi sumber data tunggal (*single source of truth*). Geoportal membaca basis data tersebut secara langsung (atau beralih otomatis ke cadangan lokal di `01. DATA/` saat luring), sedangkan GeoServer membacanya untuk menyediakan layanan OGC yang digunakan oleh QGIS.
 
-1. **Rute layanan kesehatan.** Pengguna menandai lokasi kejadian pada peta, kemudian sistem mencari rumah sakit terdekat berdasarkan rute jaringan jalan, kondisi jam sibuk, cuaca, dan tundaan pada perlintasan sebidang rel kereta api.
-2. **Zonasi ketimpangan layanan kesehatan.** Setiap kecamatan dari 31 kecamatan diberi status Aman, Risiko Sedang, atau Risiko Tinggi berdasarkan jumlah rumah sakit di wilayahnya.
-3. **Layanan data spasial terbuka.** Seluruh layer tersedia sebagai layanan WMS dan WFS yang dapat dimuat pada QGIS, serta dapat diunduh dalam format CSV, GeoJSON, dan peta kartografi berukuran A3 (PDF).
+```mermaid
+flowchart LR
+    A["Dataset Spasial<br/>(Kemenkes, BIG, OSM)"] --> B["Standardisasi CRS<br/>(EPSG:4326 ke 32749)"]
+    B --> C[("PostGIS<br/>geomedis_surabaya")]
+    C --> D["GeoServer 3.0.x<br/>(WMS / WFS)"]
+    C --> E["Backend Shiny<br/>(01_Program.py)"]
+    F["API Eksternal<br/>(OSRM & Open-Meteo)"] --> E
+    E --> G["Geoportal Web<br/>(Posit Connect Cloud)"]
+    D --> H["QGIS Desktop"]
+```
 
-Proyek ini disusun sebagai Tugas Besar mata kuliah Infrastruktur Informasi Geospasial (IIG), Departemen Teknik Geomatika, Fakultas Teknik Sipil, Perencanaan, dan Kebumian (FTSPK), Institut Teknologi Sepuluh Nopember (ITS).
+| Tahap | Berkas | Keterangan |
+| --- | --- | --- |
+| 1 | `01. DATA/` | Pengumpulan dan penyeragaman dataset spasial (rumah sakit, batas kecamatan, jalan, rel KA, bottleneck) |
+| 2 | `02. SQL/*.sql` | Pembuatan skema basis data PostGIS (6 tabel, indeks GiST, dan 3 fungsi analisis PL/pgSQL) |
+| 3 | `03. SCRIPT/01_Program.py` | Backend analisis spasial, kalkulasi rute OSRM, cuaca Open-Meteo, ekspor PDF/CSV, dan endpoint WMS/WFS |
+| 4 | `03. SCRIPT/02_UI.py` | Antarmuka web interaktif berbasis Shiny for Python dan Leaflet.js |
+| 5 | `main.py` & `app.py` | Entrypoint aplikasi lokal maupun publikasi ke Posit Connect Cloud |
+
+Langkah konfigurasi GeoServer, penambahan layer pada QGIS, dan pemakaian endpoint API dijelaskan lebih rinci pada [PANDUAN_LAYANAN.md](PANDUAN_LAYANAN.md).
 
 ---
 
-## Fitur dan Halaman
+## Fitur Geoportal
+
+<p align="center">
+  <img src="gambar_untuk_readme/2_overview-fitur.png" alt="Antarmuka Utama dan Komponen Fitur Geoportal GeoMedis Surabaya" width="100%">
+  <br>
+  <em>Gambar 1. Tampilan antarmuka utama halaman Rute Layanan Kesehatan beserta panel kontrol layer, pilihan basemap, dan ringkasan rute terpilih.</em>
+</p>
+
+### Komponen Antarmuka Peta (`/peta`)
+
+| No | Komponen | Fungsi |
+| --- | --- | --- |
+| 1 | **Menu Navigasi Utama** | Berpindah antarhalaman: Rute Layanan Kesehatan (`/peta`), Persebaran Layanan (`/dashboard`), Katalog RS Kemenkes (`/katalog`), Layanan WMS/WFS (`/wms-wfs`), dan Tentang (`/tentang`) |
+| 2 | **Kontrol Layer** | Menyalakan atau mematikan layer Batas Kecamatan, Jaringan Jalan, Jalur Rel KA, Rumah Sakit, Buffer Gradasi, dan Titik Bottleneck Rel KA |
+| 3 | **Opsi Detour Flyover** | Simulasi penghindaran hambatan perlintasan sebidang rel kereta api pada perhitungan waktu tempuh |
+| 4 | **Gunakan Lokasi Saya** | Mendeteksi koordinat GPS pengguna secara otomatis sebagai titik awal pencarian rute rumah sakit terdekat |
+| 5 | **Pilihan Basemap** | Mengganti peta dasar antara Esri Street Map, Esri World Imagery, OpenStreetMap, dan OpenTopoMap |
+| 6 | **Panel Ringkasan & Ekspor PDF** | Menampilkan rumah sakit rujukan terpilih, estimasi waktu tempuh, kelas prioritas, hasil kueri radius PostGIS, dan tombol unduh peta kartografi A3 (PDF) |
+
+### Halaman dan Kemampuan Sistem
 
 | Halaman | Fungsi |
 | --- | --- |
-| `/peta` | Peta interaktif dengan lima layer, rute menuju rumah sakit, fitur Gunakan Lokasi Saya, opsi Detour Flyover, analisis PostGIS, dan unduh peta A3 (PDF) |
-| `/dashboard` | Statistik ketimpangan akses rumah sakit per kecamatan, dengan ekspor CSV dan PDF |
-| `/katalog` | Daftar 68 rumah sakit beserta saringan kelas dan ekspor CSV |
-| `/wms-wfs` | Alamat layanan WMS/WFS beserta contoh data GeoJSON |
-| `/tentang` | Profil tugas, metadata dataset (unduh GeoJSON per layer), dan ringkasan tiga fungsi PostGIS |
+| `/peta` | Peta interaktif dengan enam layer, perutean otomatis menuju rumah sakit terdekat, simulasi Detour Flyover, analisis radius PostGIS, dan ekspor peta cetak A3 (PDF) |
+| `/dashboard` | Statistik ketimpangan akses rumah sakit per kecamatan (31 kecamatan), dilengkapi ekspor tabel CSV dan laporan PDF |
+| `/katalog` | Daftar lengkap 68 rumah sakit di Kota Surabaya beserta filter kelas rumah sakit dan ekspor CSV |
+| `/wms-wfs` | Alamat layanan standar OGC (WMS/WFS/OWS) beserta pratinjau struktur data GeoJSON |
+| `/tentang` | Profil tugas EAS IIG, metadata dataset dengan tautan unduh GeoJSON per layer, dan ringkasan fungsi PostGIS |
 
-Fitur teknis lainnya:
-
-- Estimasi waktu tempuh menggunakan OSRM, dengan faktor jam sibuk sebesar 1,35, faktor hujan sebesar 1,15 (data Open-Meteo), dan tundaan 10 menit pada setiap perlintasan rel.
-- Lima kelas prioritas rumah sakit berdasarkan waktu tempuh.
-- Empat pilihan peta dasar: Esri Street Map, Esri World Imagery, OpenStreetMap, dan OpenTopoMap.
-- Geoportal tetap berjalan tanpa PostgreSQL dan GeoServer karena menggunakan data cadangan pada folder `01. DATA/` dan endpoint WMS/WFS bawaan aplikasi.
+Fitur teknis tambahan:
+- Estimasi waktu tempuh menggunakan **OSRM**, dikalibrasi dengan faktor jam sibuk sebesar **1,35**, faktor hujan sebesar **1,15** (data cuaca real-time Open-Meteo), dan tundaan **10 menit** pada setiap perlintasan sebidang rel kereta api.
+- Pengelompokan rumah sakit ke dalam **lima kelas prioritas** berdasarkan waktu tempuh.
+- Mekanisme *fallback* otomatis menggunakan data lokal pada folder `01. DATA/` dan endpoint WMS/WFS bawaan apabila PostgreSQL atau GeoServer sedang tidak aktif.
 
 ---
 
 ## Tampilan Aplikasi
 
-### Persebaran layanan: ketimpangan akses rumah sakit per kecamatan
+### 1. Halaman Utama Rute Layanan Kesehatan (`/peta`)
 
-![Dashboard persebaran layanan](gambar_untuk_readme/3_dashboard.png)
+<p align="center">
+  <img src="gambar_untuk_readme/1_peta-utama.png" alt="Halaman peta Rute Layanan Kesehatan dengan pop-up detail rumah sakit" width="95%">
+  <br>
+  <em>Gambar 2. Visualisasi rute terpendek menuju rumah sakit rujukan terdekat beserta pop-up informasi fasilitas, foto, alamat, dan kelas prioritas.</em>
+</p>
 
-### Katalog rumah sakit Kemenkes RI
+### 2. Persebaran Layanan: Ketimpangan Akses Rumah Sakit (`/dashboard`)
 
-![Katalog rumah sakit](gambar_untuk_readme/4_katalog.png)
+<p align="center">
+  <img src="gambar_untuk_readme/3_dashboard.png" alt="Dashboard persebaran layanan dan ketimpangan akses per kecamatan" width="95%">
+  <br>
+  <em>Gambar 3. Halaman dashboard statistik distribusi jumlah rumah sakit dan status zonasi risiko pada 31 kecamatan di Kota Surabaya.</em>
+</p>
 
-### Portal layanan WMS/WFS
+### 3. Katalog Rumah Sakit Kemenkes RI (`/katalog`)
 
-![Portal layanan WMS/WFS](gambar_untuk_readme/5_wms-wfs.png)
+<p align="center">
+  <img src="gambar_untuk_readme/4_katalog.png" alt="Katalog rumah sakit Kemenkes RI di Kota Surabaya" width="95%">
+  <br>
+  <em>Gambar 4. Halaman katalog 68 rumah sakit rujukan lengkap dengan fitur pencarian, penyaringan kelas rumah sakit, dan ekspor CSV.</em>
+</p>
 
-### Layer dimuat pada QGIS
+### 4. Portal Layanan WMS/WFS (`/wms-wfs`)
 
-![Layer pada QGIS](gambar_untuk_readme/6_qgis.png)
+<p align="center">
+  <img src="gambar_untuk_readme/5_wms-wfs.png" alt="Portal layanan OGC WMS dan WFS" width="95%">
+  <br>
+  <em>Gambar 5. Halaman dokumentasi endpoint layanan WMS/WFS/OWS beserta contoh respons GeoJSON untuk integrasi ke perangkat lunak GIS.</em>
+</p>
 
-### Peta kartografi A3 (hasil ekspor PDF)
+### 5. Integrasi Layer WMS/WFS pada QGIS Desktop
 
-![Peta kartografi A3](gambar_untuk_readme/7_peta-a3.png)
+<p align="center">
+  <img src="gambar_untuk_readme/6_qgis.png" alt="Layer GeoMedis Surabaya dimuat pada QGIS Desktop" width="95%">
+  <br>
+  <em>Gambar 6. Hasil pemanggilan dan tampilan layer spasial GeoMedis Surabaya melalui layanan WFS/WMS pada QGIS Desktop.</em>
+</p>
+
+### 6. Peta Kartografi A3 (Hasil Ekspor PDF)
+
+<p align="center">
+  <img src="gambar_untuk_readme/7_peta-a3.png" alt="Peta kartografi A3 hasil ekspor Geoportal GeoMedis Surabaya" width="95%">
+  <br>
+  <em>Gambar 7. Hasil keluaran cetak peta kartografi ukuran A3 (PDF) yang dilengkapi legenda, skala grafis, arah utara, grid koordinat, dan ringkasan rute.</em>
+</p>
 
 ---
 
-## Arsitektur dan Alur Penelitian
+## Wilayah Studi
 
-Basis data PostgreSQL/PostGIS menjadi sumber data tunggal (*single source of truth*). Geoportal membaca basis data tersebut secara langsung (atau beralih otomatis ke cadangan lokal di `01. DATA/` saat luring), sedangkan GeoServer membacanya untuk menyediakan layanan OGC yang digunakan oleh QGIS.
+**Kota Surabaya, Provinsi Jawa Timur** (31 kecamatan, 68 rumah sakit rujukan). Alasan pemilihan wilayah studi:
 
-### Arsitektur Sistem
-
-```mermaid
-flowchart TB
-    subgraph DataLayer["1. Lapisan Data & Penyimpanan"]
-        RAW["Dataset Spasial<br/>(GeoJSON / JSON / CSV)<br/>Folder 01. DATA/"]
-        DB[("PostgreSQL 15 + PostGIS<br/>(geomedis_surabaya)<br/>EPSG:32749")]
-        RAW -- "Impor ETL" --> DB
-    end
-
-    subgraph ExternalAPI["Layanan Eksternal"]
-        OSRM["OSRM Routing API<br/>(Jaringan Jalan)"]
-        METEO["Open-Meteo API<br/>(Data Cuaca Real-Time)"]
-    end
-
-    subgraph AppLayer["2. Lapisan Aplikasi & Server OGC"]
-        SHINY["Backend Geoportal<br/>(Shiny for Python / Starlette)<br/>03. SCRIPT/01_Program.py"]
-        GS["GeoServer 3.0.x<br/>(Workspace: Geomedis)"]
-    end
-
-    subgraph ClientLayer["3. Lapisan Klien & Publikasi"]
-        WEB["Antarmuka Web Interaktif<br/>(Leaflet.js / Dashboard / Katalog / PDF A3)"]
-        QGIS["QGIS Desktop & Klien GIS<br/>(Layanan WMS / WFS / OWS)"]
-    end
-
-    DB -- "Query Spasial (psycopg2)" --> SHINY
-    RAW -. "Fallback Otomatis" .-> SHINY
-    DB -- "Koneksi Store PostGIS" --> GS
-    OSRM <--> SHINY
-    METEO <--> SHINY
-
-    SHINY --> WEB
-    SHINY -. "Endpoint WMS/WFS Bawaan" .-> QGIS
-    GS -- "OGC WMS / WFS" --> QGIS
-```
-
-### Diagram Alir Penelitian
-
-```mermaid
-flowchart TD
-    A(["Mulai"]) --> B["<b>1. Pengumpulan Data Spasial</b><br/>• Rumah Sakit (Kemenkes RI)<br/>• Batas Kecamatan & Rel KA (BIG)<br/>• Jaringan Jalan & Bottleneck Rel (OSM)"]
-    B --> C["<b>2. Pra-pemrosesan & Standardisasi</b><br/>• Pembersihan atribut & topologi<br/>• Penyeragaman CRS (EPSG:4326 ke EPSG:32749)"]
-    C --> D["<b>3. Perancangan Basis Data PostGIS</b><br/>• Pembuatan 6 tabel & indeks spasial GiST<br/>• Penyusunan 3 fungsi analisis spasial PL/pgSQL"]
-    D --> E["<b>4. Analisis Spasial & Pemodelan Rute</b><br/>• Zonasi ketimpangan 31 kecamatan<br/>• Kalkulasi rute OSRM + jam sibuk + cuaca + tundaan rel"]
-    E --> F["<b>5. Pengembangan Geoportal & Layanan OGC</b><br/>• Antarmuka web Shiny for Python & Leaflet<br/>• Publikasi layer WMS/WFS via GeoServer & API internal"]
-    F --> G["<b>6. Pengujian & Publikasi</b><br/>• Validasi layer pada QGIS Desktop<br/>• Deployment ke Posit Connect Cloud"]
-    G --> H(["Selesai"])
-```
+- **Kepadatan penduduk dan mobilitas tinggi.** Sebagai kota metropolitan terbesar kedua di Indonesia, waktu tempuh menuju fasilitas kesehatan gawat darurat sangat dipengaruhi oleh kemacetan jam sibuk dan kondisi cuaca.
+- **Keberadaan perlintasan sebidang rel kereta api.** Terdapat 160 titik perlintasan sebidang jalur kereta api aktif yang membelah jaringan jalan utama kota dan berpotensi menimbulkan tundaan (*bottleneck*) perjalanan.
+- **Variasi distribusi fasilitas kesehatan antarkecamatan.** Sebaran rumah sakit terkonsentrasi di wilayah pusat dan timur kota, sementara beberapa kecamatan di wilayah pinggiran utara, barat, dan tenggara belum memiliki rumah sakit.
+- **Ketersediaan data spasial resmi.** Didukung oleh data batas administrasi skala 1:25.000 dari Badan Informasi Geospasial (BIG), data fasilitas kesehatan Kementerian Kesehatan RI, serta jaringan jalan dan rel kereta api.
 
 ---
 
@@ -188,8 +214,6 @@ Keterangan metadata dan sumber data lengkap tersedia pada berkas `metadata.csv` 
 ## Basis Data PostGIS
 
 Basis data `geomedis_surabaya` terdiri atas enam tabel dengan indeks spasial GiST pada kolom `geom`.
-
-
 
 | Tabel | Geometri | Keterangan |
 | --- | --- | --- |
@@ -254,7 +278,7 @@ Jam sibuk ditetapkan pukul 06.30 sampai 09.00 dan pukul 16.00 sampai 19.30 WIB. 
 ├── 03. SCRIPT/
 │   ├── 01_Program.py            # Backend: analisis, routing, API, ekspor, WMS/WFS
 │   └── 02_UI.py                 # Antarmuka: CSS, JavaScript, Leaflet
-├── gambar_untuk_readme/         # Gambar untuk dokumentasi
+├── gambar_untuk_readme/         # Gambar tangkapan layar untuk dokumentasi
 ├── app.py                       # Entrypoint untuk perintah shiny run
 ├── main.py                      # Entrypoint ASGI (uvicorn dan layanan hosting)
 ├── requirements.txt
@@ -383,6 +407,15 @@ Analisis disparitas terhadap 31 kecamatan dan 68 rumah sakit menghasilkan pembag
 
 ---
 
+## Catatan dan Keterbatasan
+
+- **Penalti waktu tempuh bersifat empiris.** Faktor penggali jam sibuk (1,35), faktor hujan (1,15), serta tambahan tundaan 10 menit per titik perlintasan sebidang rel kereta api merupakan asumsi pemodelan dan belum dikalibrasi dengan survei waktu tempuh lapangan secara langsung.
+- **Tidak membedakan perlintasan sebidang dan tidak sebidang secara otomatis pada seluruh segmen.** Titik *bottleneck* merepresentasikan perpotongan antara jalur rel kereta api dan jaringan jalan; pada kondisi nyata beberapa ruas memiliki *flyover* atau *underpass* sehingga perlu menggunakan opsi simulasi **Detour Flyover** secara manual.
+- **Klasifikasi zonasi risiko hanya berbasis jumlah fasilitas.** Status *Aman*, *Risiko Sedang*, dan *Risiko Tinggi* dihitung berdasarkan jumlah unit rumah sakit per kecamatan tanpa memperhitungkan kapasitas tempat tidur (BOR), tipe/kelas rumah sakit (A, B, C, D), maupun rasio jumlah penduduk per kecamatan.
+- **Keterbatasan lingkungan hosting publikasi.** Layanan hosting Posit Connect Cloud pada paket gratis tidak menyediakan server basis data PostgreSQL/PostGIS maupun GeoServer secara langsung, sehingga geoportal daring berjalan menggunakan berkas data cadangan pada `01. DATA/` dan endpoint WMS/WFS bawaan aplikasi.
+
+---
+
 ## Tim Penyusun
 
 | No. | Nama | NRP |
@@ -401,7 +434,6 @@ Departemen Teknik Geomatika, FTSPK, Institut Teknologi Sepuluh Nopember (ITS), S
   &nbsp;&nbsp;&nbsp;
   <img src="01.%20DATA/logo_geomatika.png" alt="Logo Departemen Teknik Geomatika" height="70">
 </div>
-
 
 ---
 
