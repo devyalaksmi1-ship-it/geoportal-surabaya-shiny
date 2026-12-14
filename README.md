@@ -13,7 +13,7 @@
 ![GeoServer](https://img.shields.io/badge/GeoServer-WMS%2FWFS-4C9ED9)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 
-[Akses Geoportal](geoportal-surabaya-shiny-v4.vercel.app) |
+[Akses Geoportal](https://geoportal-surabaya-shiny-v4.vercel.app/) |
 [Portal Layanan WMS/WFS](https://azelsva-geomedicsurabaya.share.connect.posit.cloud/wms-wfs) |
 [Panduan Layanan](PANDUAN_LAYANAN.md)
 
@@ -387,7 +387,7 @@ Layer yang tersedia adalah `rumah_sakit`, `wilayah_kecamatan`, `jaringan_jalan`,
 
 Geoportal dipublikasikan melalui Posit Connect Cloud dengan menghubungkan repository ini. Dependensi dibaca dari berkas `requirements.txt` dan `pyproject.toml`, dengan `main.py` sebagai entrypoint (`main:app`). Karena lingkungan publikasi tidak menyediakan PostgreSQL maupun GeoServer, aplikasi berjalan menggunakan data cadangan dan endpoint WMS/WFS bawaan.
 
-Alamat geoportal: https://azelsva-geomedicsurabaya.share.connect.posit.cloud/
+Alamat geoportal: https://geoportal-surabaya-shiny-v4.vercel.app/
 
 ---
 
