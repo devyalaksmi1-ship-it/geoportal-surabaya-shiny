@@ -13,7 +13,7 @@
 ![GeoServer](https://img.shields.io/badge/GeoServer-WMS%2FWFS-4C9ED9)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 
-[Akses Geoportal](https://azelsva-geomedicsurabaya.share.connect.posit.cloud/) |
+[Akses Geoportal](geoportal-surabaya-shiny-v4.vercel.app) |
 [Portal Layanan WMS/WFS](https://azelsva-geomedicsurabaya.share.connect.posit.cloud/wms-wfs) |
 [Panduan Layanan](PANDUAN_LAYANAN.md)
 
