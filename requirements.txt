@@ -1,10 +1,5 @@
-# ==============================================================================
-# GeoMedis Surabaya (Shiny for Python + PostGIS)
-# ==============================================================================
-shiny>=1.0.0
-uvicorn[standard]>=0.30.0
-python-multipart>=0.0.9
-psycopg2-binary>=2.9.9
-reportlab>=4.2.0
-pillow>=10.0.0
-pyproj>=3.6.0
+shiny
+psycopg2-binary
+pillow
+pyproj
+reportlab
