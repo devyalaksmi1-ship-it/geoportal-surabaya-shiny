@@ -1,7 +1,0 @@
-{
-  "functions": {
-    "main.py": {
-      "includeFiles": "{01. DATA/**,03. SCRIPT/**}"
-    }
-  }
-}
