@@ -1,0 +1,11 @@
+tahap,layanan,layer,n,gagal,median_detik,p95_detik,maks_detik,batas_detik,status,waktu_uji,alamat_dasar
+sesudah,WMS GetMap,Geomedis:wilayah_kecamatan,10,0,0.06,0.251,0.251,5.0,MEMENUHI,2026-12-20 20:57:36,http://localhost:8080/geoserver/Geomedis
+sesudah,WMS GetMap,Geomedis:rumah_sakit,10,0,0.042,0.054,0.054,5.0,MEMENUHI,2026-12-20 20:57:36,http://localhost:8080/geoserver/Geomedis
+sesudah,WMS GetMap,Geomedis:titik_bottleneck,10,0,0.037,0.057,0.057,5.0,MEMENUHI,2026-12-20 20:57:36,http://localhost:8080/geoserver/Geomedis
+sesudah,WMS GetMap,Geomedis:jaringan_jalan,10,0,0.083,0.097,0.097,5.0,MEMENUHI,2026-12-20 20:57:36,http://localhost:8080/geoserver/Geomedis
+sesudah,WMS GetMap,Geomedis:rel_ka,10,0,0.034,0.055,0.055,5.0,MEMENUHI,2026-12-20 20:57:36,http://localhost:8080/geoserver/Geomedis
+sesudah,WFS GetFeature,Geomedis:wilayah_kecamatan,10,0,0.047,0.061,0.061,5.0,MEMENUHI,2026-12-20 20:57:36,http://localhost:8080/geoserver/Geomedis
+sesudah,WFS GetFeature,Geomedis:rumah_sakit,10,0,0.031,0.044,0.044,5.0,MEMENUHI,2026-12-20 20:57:36,http://localhost:8080/geoserver/Geomedis
+sesudah,WFS GetFeature,Geomedis:titik_bottleneck,10,0,0.04,0.05,0.05,5.0,MEMENUHI,2026-12-20 20:57:36,http://localhost:8080/geoserver/Geomedis
+sesudah,WFS GetFeature,Geomedis:jaringan_jalan,10,0,0.194,0.299,0.299,5.0,MEMENUHI,2026-12-20 20:57:36,http://localhost:8080/geoserver/Geomedis
+sesudah,WFS GetFeature,Geomedis:rel_ka,10,0,0.03,0.041,0.041,5.0,MEMENUHI,2026-12-20 20:57:36,http://localhost:8080/geoserver/Geomedis

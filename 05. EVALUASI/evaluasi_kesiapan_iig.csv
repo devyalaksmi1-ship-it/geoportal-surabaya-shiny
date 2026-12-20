@@ -1,0 +1,11 @@
+komponen,indikator,bukti_di_proyek,skor_1_5,catatan
+Kebijakan,Rujukan kebijakan dan tujuan pembangunan,"Laporan mengaitkan GeoMedis dengan mata kuliah IIG serta SDG 9 dan SDG 11; rujukan regulasi nasional IIG belum dicantumkan pada laporan",3,Terdapat keterkaitan SDG 9 & 11; regulasi nasional IIG (mis. Perpres SDI/KSP) perlu ditambahkan
+Kebijakan,Lisensi dan ketentuan penggunaan data,"Kolom lisensi tidak ada pada metadata.csv maupun sumber_data.csv",2,Perlu penambahan kolom lisensi terbuka/atribusi sumber data pada metadata.csv
+Kelembagaan,Kejelasan sumber dan instansi penyedia data,"Setiap dataset mencatat instansi sumber (Kemenkes RI, BIG 1:25.000 INA-Geoportal, OpenStreetMap) dan tahun data",5,Seluruh 5 dataset memiliki instansi sumber dan tahun yang jelas
+Kelembagaan,Penanggung jawab dan pengelolaan pembaruan data,"Tabel dataset_metadata mencatat terakhir_diperbarui; kontak atau penanggung jawab data tidak tercatat",3,Timestamp pembaruan tersedia; kontak penanggung jawab (PIC) belum dicatat
+Teknologi,Basis data spasial dan indeks,"PostgreSQL/PostGIS dengan 5 tabel spasial EPSG:32749, indeks GiST, primary key, dan qa_akhir.sql",5,Seluruh 5 tabel spasial lolos 9/9 pemeriksaan qa_akhir.sql
+Teknologi,Layanan web dan aplikasi,"Layanan WMS dan WFS GeoServer (workspace Geomedis), aplikasi Shiny for Python, API ekspor CSV, GeoJSON, dan PDF",5,Berjalan di Shiny for Python + GeoServer OGC WMS/WFS dan teruji INSPIRE <= 5 detik
+Standar,Sistem referensi koordinat,"Penyimpanan EPSG:32749 (UTM 49S), tampilan EPSG:4326",5,Konsisten di seluruh 5 tabel PostGIS dan layanan GeoServer
+Standar,Metadata dan standar layanan,"metadata.csv berisi 13 elemen per dataset; layanan mengikuti standar OGC WMS dan WFS; pemetaan ke ISO 19115 belum dilakukan",4,Standar OGC WMS/WFS terpenuhi; pemetaan elemen metadata ke ISO 19115 belum lengkap
+Sumber Daya Manusia,Dokumentasi dan kemudahan penggunaan,"README, panduan layanan OGC, dan antarmuka web tanpa perintah teknis; uji pengguna oleh penguji luar kelompok dicatat pada uji_pengguna_sus.csv",4,Skor SUS rata-rata 72.5 (di atas rata-rata, keberhasilan tugas 100%) dari 3 penguji
+Sumber Daya Manusia,Kapasitas pengelolaan,"Seluruh proses pemasangan dan pemulihan dijelaskan pada README sehingga dapat diulang oleh orang lain",5,Tersedia README, PANDUAN_LAYANAN_OGC.md, backup_dan_pulih.py, dan backup .dump teruji

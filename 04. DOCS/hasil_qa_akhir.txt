@@ -1,0 +1,45 @@
+﻿=== QA AKHIR: DATABASE ASLI (geomedis_surabaya) ===
+Output format is aligned.
+Border style is 2.
+
+=== QA AKHIR BASIS DATA ===
++----+-------------------------------------------+---------------------------------------------------------------------------------------------+--------+
+| no |                pemeriksaan                |                                            hasil                                            | status |
++----+-------------------------------------------+---------------------------------------------------------------------------------------------+--------+
+|  1 | Jumlah tabel spasial (target 5)           | 5                                                                                           | OK     |
+|  2 | Primary key pada setiap tabel             | semua tabel punya PK                                                                        | OK     |
+|  3 | Indeks GiST pada setiap tabel spasial     | semua tabel punya GiST                                                                      | OK     |
+|  4 | SRID 32749 dan tipe geometri              | sesuai rancangan                                                                            | OK     |
+|  5 | Jumlah fitur sama dengan metadata         | jaringan_jalan=8624, rel_ka=120, rumah_sakit=68, titik_bottleneck=160, wilayah_kecamatan=31 | OK     |
+|  6 | Geometri null, kosong, atau tidak valid   | 0 geometri bermasalah                                                                       | OK     |
+|  7 | Setiap tabel tercatat di dataset_metadata | semua tercatat                                                                              | OK     |
+|  8 | Elemen metadata wajib lengkap             | tidak ada elemen kosong                                                                     | OK     |
+|  9 | Endpoint WMS sudah tercatat               | semua dataset punya endpoint                                                                | OK     |
++----+-------------------------------------------+---------------------------------------------------------------------------------------------+--------+
+(9 rows)
+
+
+Ringkasan: semua baris harus berstatus OK sebelum penyerahan.
+
+=== QA AKHIR: DATABASE HASIL PULIH (backup_20261220_2014.dump) ===
+Output format is aligned.
+Border style is 2.
+
+=== QA AKHIR BASIS DATA ===
++----+-------------------------------------------+---------------------------------------------------------------------------------------------+--------+
+| no |                pemeriksaan                |                                            hasil                                            | status |
++----+-------------------------------------------+---------------------------------------------------------------------------------------------+--------+
+|  1 | Jumlah tabel spasial (target 5)           | 5                                                                                           | OK     |
+|  2 | Primary key pada setiap tabel             | semua tabel punya PK                                                                        | OK     |
+|  3 | Indeks GiST pada setiap tabel spasial     | semua tabel punya GiST                                                                      | OK     |
+|  4 | SRID 32749 dan tipe geometri              | sesuai rancangan                                                                            | OK     |
+|  5 | Jumlah fitur sama dengan metadata         | jaringan_jalan=8624, rel_ka=120, rumah_sakit=68, titik_bottleneck=160, wilayah_kecamatan=31 | OK     |
+|  6 | Geometri null, kosong, atau tidak valid   | 0 geometri bermasalah                                                                       | OK     |
+|  7 | Setiap tabel tercatat di dataset_metadata | semua tercatat                                                                              | OK     |
+|  8 | Elemen metadata wajib lengkap             | tidak ada elemen kosong                                                                     | OK     |
+|  9 | Endpoint WMS sudah tercatat               | semua dataset punya endpoint                                                                | OK     |
++----+-------------------------------------------+---------------------------------------------------------------------------------------------+--------+
+(9 rows)
+
+
+Ringkasan: semua baris harus berstatus OK sebelum penyerahan.
