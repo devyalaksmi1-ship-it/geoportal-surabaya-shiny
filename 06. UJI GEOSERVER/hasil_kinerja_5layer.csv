@@ -1,0 +1,11 @@
+layanan,layer,n_uji,error,median_detik,p95_detik,maksimum_detik,status
+WMS 1.1.1 GetMap 800x600 PNG,rumah_sakit,10,0,0.213,1.337,1.768,MEMENUHI
+WMS 1.1.1 GetMap 800x600 PNG,wilayah_kecamatan,10,0,0.096,0.316,0.424,MEMENUHI
+WMS 1.1.1 GetMap 800x600 PNG,jaringan_jalan,10,0,0.125,0.225,0.234,MEMENUHI
+WMS 1.1.1 GetMap 800x600 PNG,titik_bottleneck,10,0,0.057,0.153,0.194,MEMENUHI
+WMS 1.1.1 GetMap 800x600 PNG,rel_ka,10,0,0.052,0.301,0.391,MEMENUHI
+WFS 2.0 GetFeature GeoJSON,rumah_sakit,10,0,0.03,0.139,0.225,MEMENUHI
+WFS 2.0 GetFeature GeoJSON,wilayah_kecamatan,10,0,0.061,0.184,0.188,MEMENUHI
+WFS 2.0 GetFeature GeoJSON,jaringan_jalan,10,0,0.693,1.662,1.883,MEMENUHI
+WFS 2.0 GetFeature GeoJSON,titik_bottleneck,10,0,0.03,0.042,0.044,MEMENUHI
+WFS 2.0 GetFeature GeoJSON,rel_ka,10,0,0.03,0.039,0.041,MEMENUHI

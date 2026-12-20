@@ -1,0 +1,16 @@
+<layer>
+  <name>jaringan_jalan</name>
+  <id>LayerInfoImpl-3b3198f9:1a222d41a4f:-7fee</id>
+  <type>VECTOR</type>
+  <defaultStyle>
+    <id>StyleInfoImpl--570ae188:124761b8d78:-7fe3</id>
+  </defaultStyle>
+  <resource class="featureType">
+    <id>FeatureTypeInfoImpl-3b3198f9:1a222d41a4f:-7fef</id>
+  </resource>
+  <attribution>
+    <logoWidth>0</logoWidth>
+    <logoHeight>0</logoHeight>
+  </attribution>
+  <dateCreated>2026-11-28 16:14:16.222 UTC</dateCreated>
+</layer>

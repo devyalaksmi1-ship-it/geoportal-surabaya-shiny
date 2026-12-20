@@ -1,0 +1,16 @@
+<layer>
+  <name>rumah_sakit</name>
+  <id>LayerInfoImpl-3b3198f9:1a222d41a4f:-7fec</id>
+  <type>VECTOR</type>
+  <defaultStyle>
+    <id>StyleInfoImpl--570ae188:124761b8d78:-7fdf</id>
+  </defaultStyle>
+  <resource class="featureType">
+    <id>FeatureTypeInfoImpl-3b3198f9:1a222d41a4f:-7fed</id>
+  </resource>
+  <attribution>
+    <logoWidth>0</logoWidth>
+    <logoHeight>0</logoHeight>
+  </attribution>
+  <dateCreated>2026-11-28 16:15:08.479 UTC</dateCreated>
+</layer>

@@ -1,0 +1,13 @@
+<layer>
+  <name>dataset_metadata</name>
+  <id>LayerInfoImpl-3b3198f9:1a222d41a4f:-7ff0</id>
+  <type>VECTOR</type>
+  <resource class="featureType">
+    <id>FeatureTypeInfoImpl-3b3198f9:1a222d41a4f:-7ff1</id>
+  </resource>
+  <attribution>
+    <logoWidth>0</logoWidth>
+    <logoHeight>0</logoHeight>
+  </attribution>
+  <dateCreated>2026-11-28 16:12:50.386 UTC</dateCreated>
+</layer>

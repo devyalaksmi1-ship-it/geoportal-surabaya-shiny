@@ -1,0 +1,16 @@
+<layer>
+  <name>wilayah_kecamatan</name>
+  <id>LayerInfoImpl-3b3198f9:1a222d41a4f:-7fe8</id>
+  <type>VECTOR</type>
+  <defaultStyle>
+    <id>StyleInfoImpl--570ae188:124761b8d78:-7fe0</id>
+  </defaultStyle>
+  <resource class="featureType">
+    <id>FeatureTypeInfoImpl-3b3198f9:1a222d41a4f:-7fe9</id>
+  </resource>
+  <attribution>
+    <logoWidth>0</logoWidth>
+    <logoHeight>0</logoHeight>
+  </attribution>
+  <dateCreated>2026-11-28 16:17:33.629 UTC</dateCreated>
+</layer>

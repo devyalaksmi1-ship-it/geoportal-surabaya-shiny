@@ -1,0 +1,19 @@
+<layer>
+  <name>rel_ka</name>
+  <id>LayerInfoImpl-532220c6:1a2939515bf:-7ffe</id>
+  <type>VECTOR</type>
+  <defaultStyle>
+    <id>StyleInfoImpl-532220c6:1a2939515bf:-8000</id>
+  </defaultStyle>
+  <resource class="featureType">
+    <id>FeatureTypeInfoImpl-532220c6:1a2939515bf:-7fff</id>
+  </resource>
+  <queryable>true</queryable>
+  <opaque>false</opaque>
+  <attribution>
+    <logoWidth>0</logoWidth>
+    <logoHeight>0</logoHeight>
+  </attribution>
+  <dateCreated>2026-12-20 13:12:32.632 UTC</dateCreated>
+  <dateModified>2026-12-20 13:12:32.787 UTC</dateModified>
+</layer>

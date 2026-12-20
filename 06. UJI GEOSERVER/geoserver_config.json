@@ -1,0 +1,15 @@
+{
+  "workspace": "Geomedis",
+  "namespace_uri": "http://geomedis.surabaya",
+  "datastore": "geomedis_postgis",
+  "declared_srs": "EPSG:32749",
+  "native_bbox": {"minx": 675516.31, "miny": 9187084.8, "maxx": 703935.36, "maxy": 9204792.37, "crs": "EPSG:32749"},
+  "latlon_bbox": {"minx": 112.590108, "miny": -7.351475, "maxx": 112.846834, "maxy": -7.190392, "crs": "EPSG:4326"},
+  "layers": [
+    {"name": "wilayah_kecamatan", "title": "Batas Kecamatan Kota Surabaya", "style": "wilayah_kecamatan.sld"},
+    {"name": "rumah_sakit", "title": "Rumah Sakit Rujukan Surabaya (Kemenkes RI)", "style": "rumah_sakit.sld"},
+    {"name": "jaringan_jalan", "title": "Jaringan Jalan Kota Surabaya", "style": "jaringan_jalan.sld"},
+    {"name": "titik_bottleneck", "title": "Titik Bottleneck Perlintasan Rel KA", "style": "titik_bottleneck.sld"},
+    {"name": "rel_ka", "title": "Jalur Rel Kereta Api Surabaya", "style": "rel_ka.sld"}
+  ]
+}
